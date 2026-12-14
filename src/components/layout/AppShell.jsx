@@ -8,6 +8,7 @@ import { ThemeToggle } from "../common/ThemeToggle";
 const NAV = [
   { to: "/", label: "Overview", end: true, icon: OverviewIcon },
   { to: "/incidents", label: "Incidents", icon: IncidentsIcon },
+  { to: "/alarms", label: "Alarms", icon: AlarmsIcon },
   { to: "/live", label: "Live View", icon: LiveIcon },
   { to: "/cameras", label: "Cameras", icon: CamerasIcon },
   { to: "/models", label: "Models", icon: ModelsIcon },
@@ -27,6 +28,10 @@ const SYSTEM_NAV = [
 const PAGE_META = {
   "/": { title: "Overview", subtitle: "Compliance snapshot" },
   "/incidents": { title: "Incidents", subtitle: "Safety event feed" },
+  "/alarms": {
+    title: "Security Alarms",
+    subtitle: "Overview · history · acknowledge · resolve",
+  },
   "/live": { title: "Live View", subtitle: "Upload · stream · zones" },
   "/cameras": { title: "Cameras", subtitle: "RTSP · Webcam · HTTP sources" },
   "/models": {
@@ -34,7 +39,7 @@ const PAGE_META = {
     subtitle: "Dataset upload · train · activate",
   },
   "/reports": { title: "Reports", subtitle: "Overview · PPE · workers · zones · export" },
-  "/settings": { title: "Settings", subtitle: "Brand · preferences" },
+  "/settings": { title: "Settings", subtitle: "Alarms · brand · preferences" },
 };
 
 const SIDEBAR_KEY = "ppe-sidebar-collapsed";
@@ -56,6 +61,16 @@ function IncidentsIcon({ className }) {
       <path d="M12 3 3 19h18L12 3Z" strokeLinejoin="round" />
       <path d="M12 9v5" strokeLinecap="round" />
       <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function AlarmsIcon({ className }) {
+  return (
+    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+      <path d="M12 3 5 6v5c0 4.5 2.8 7.4 7 9 4.2-1.6 7-4.5 7-9V6l-7-3Z" strokeLinejoin="round" />
+      <path d="M12 8v4" strokeLinecap="round" />
+      <circle cx="12" cy="15" r="0.9" fill="currentColor" stroke="none" />
     </svg>
   );
 }
@@ -205,6 +220,9 @@ export function AppShell() {
   const page = useMemo(() => {
     if (location.pathname.startsWith("/incidents/")) {
       return { title: "Event detail", subtitle: "Incident evidence" };
+    }
+    if (location.pathname.startsWith("/alarms/")) {
+      return { title: "Alarm detail", subtitle: "Acknowledge · resolve · evidence" };
     }
     return PAGE_META[location.pathname] || { title: "Dashboard", subtitle: "" };
   }, [location.pathname]);

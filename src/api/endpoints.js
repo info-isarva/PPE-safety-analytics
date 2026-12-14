@@ -612,4 +612,75 @@ export async function activateDefaultModel() {
   });
 }
 
+/** ---- Security alarms ---- */
+
+function cleanAlarmParams(params = {}) {
+  const body = {};
+  for (const [key, value] of Object.entries(params)) {
+    if (value == null || value === "" || value === "all") continue;
+    body[key] = value;
+  }
+  return body;
+}
+
+export function getSecurityAlarmOverview(params = {}, { signal } = {}) {
+  return apiFetch(withQuery("/security-alarms/overview", cleanAlarmParams(params)), {
+    signal,
+  });
+}
+
+export function getSecurityAlarms(params = {}, { signal } = {}) {
+  return apiFetch(withQuery("/security-alarms", cleanAlarmParams(params)), {
+    signal,
+  });
+}
+
+export function getSecurityAlarm(eventId, { signal } = {}) {
+  return apiFetch(`/security-alarms/${eventId}`, { signal });
+}
+
+export function acknowledgeSecurityAlarm(eventId, acknowledgedBy) {
+  return apiFetch(`/security-alarms/${eventId}/acknowledgement`, {
+    method: "PATCH",
+    json: { acknowledged_by: acknowledgedBy },
+  });
+}
+
+export function resolveSecurityAlarm(eventId, { resolvedBy, resolutionNotes } = {}) {
+  const body = { resolved_by: resolvedBy };
+  if (resolutionNotes != null && String(resolutionNotes).trim() !== "") {
+    body.resolution_notes = String(resolutionNotes).trim();
+  } else {
+    body.resolution_notes = null;
+  }
+  return apiFetch(`/security-alarms/${eventId}/resolution`, {
+    method: "PATCH",
+    json: body,
+  });
+}
+
+export function getSecurityAlarmStatsByCamera(params = {}, { signal } = {}) {
+  return apiFetch(
+    withQuery("/security-alarms/statistics/by-camera", cleanAlarmParams(params)),
+    { signal }
+  );
+}
+
+export function getSecurityAlarmTrends(params = {}, { signal } = {}) {
+  return apiFetch(withQuery("/security-alarms/trends", cleanAlarmParams(params)), {
+    signal,
+  });
+}
+
+export function getSecurityAlarmSettings({ signal } = {}) {
+  return apiFetch("/settings/security-alarms", { signal });
+}
+
+export function updateSecurityAlarmSettings(patch) {
+  return apiFetch("/settings/security-alarms", {
+    method: "PATCH",
+    json: patch,
+  });
+}
+
 export { API_BASE_URL };
