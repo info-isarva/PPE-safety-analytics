@@ -204,6 +204,76 @@
   }
 }
 
+@layer components {
+  /* Compact, consistent panels used across every module */
+  .ui-page {
+    @apply flex w-full flex-col gap-2.5 pb-6;
+  }
+
+  .ui-card {
+    @apply rounded-lg border border-line bg-panel p-2.5 shadow-sm;
+  }
+
+  .ui-card-flush {
+    @apply overflow-hidden rounded-lg border border-line bg-panel shadow-sm;
+  }
+
+  .ui-section-title {
+    @apply m-0 text-sm font-semibold text-ink;
+  }
+
+  .ui-section-sub {
+    @apply m-0 mt-0.5 text-[0.7rem] text-muted;
+  }
+
+  .ui-metric {
+    @apply rounded-lg border border-line bg-panel p-2.5 shadow-sm transition-shadow hover:shadow-md;
+  }
+
+  .ui-metric-value {
+    @apply m-0 mt-0.5 text-xl font-bold tracking-tight tabular-nums;
+  }
+
+  .ui-metric-label {
+    @apply m-0 text-[0.7rem] font-medium text-muted;
+  }
+
+  .ui-icon-box {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-lg;
+  }
+
+  .ui-page-title {
+    @apply m-0 text-base font-bold tracking-tight text-ink;
+  }
+
+  .ui-btn,
+  .ui-btn-primary,
+  .ui-btn-secondary,
+  .ui-btn-soft {
+    @apply inline-flex h-8 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .ui-btn-primary {
+    @apply bg-accent text-white hover:bg-accent-hover;
+  }
+
+  .ui-btn-secondary {
+    @apply border border-line bg-panel text-ink hover:bg-elevated;
+  }
+
+  .ui-btn-soft {
+    @apply border border-accent bg-accent-soft text-accent hover:bg-accent hover:text-white;
+  }
+
+  .ui-field {
+    @apply h-8 rounded-lg border border-line bg-panel px-2.5 text-xs text-ink outline-none focus:border-accent;
+  }
+
+  .ui-label {
+    @apply text-[0.62rem] font-semibold tracking-[0.08em] text-muted uppercase;
+  }
+}
+
 @layer utilities {
   .animate-fade-up {
     animation: fade-up 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -299,7 +369,7 @@
 .ppe-datepicker-icon {
   pointer-events: none;
   position: absolute;
-  left: 0.85rem;
+  left: 0.7rem;
   top: 50%;
   z-index: 1;
   display: grid;
@@ -311,15 +381,16 @@
 .ppe-datepicker-input {
   width: 100%;
   box-sizing: border-box;
+  height: 2.25rem;
   border: 1px solid var(--theme-line);
-  border-radius: 0.75rem;
-  background: var(--theme-elevated);
+  border-radius: 0.5rem;
+  background: var(--theme-panel);
   color: var(--theme-ink);
   font: inherit;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.25;
-  padding: 0.625rem 2.25rem 0.625rem 2.5rem;
+  padding: 0 2rem 0 2.25rem;
   outline: none;
   transition:
     border-color 0.15s ease,
@@ -539,14 +610,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 14px 20px;
+  gap: 10px 14px;
   overflow: hidden;
-  min-height: 92px;
-  padding: 18px 20px;
+  min-height: 0;
+  padding: 12px 14px;
   border: 1px solid #b9d9ff;
-  border-radius: 18px;
+  border-radius: 12px;
   background: linear-gradient(105deg, #f7fbff 0%, #eff7ff 58%, #e5f2ff 100%);
-  box-shadow: 0 4px 14px rgba(35, 103, 166, 0.08);
+  box-shadow: 0 2px 8px rgba(35, 103, 166, 0.06);
 }
 
 .cameras-sources-banner::after {
@@ -594,12 +665,12 @@
   min-width: 0;
   flex: 1 1 16rem;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
 }
 
 @media (max-width: 768px) {
   .cameras-sources-banner {
-    padding: 16px;
+    padding: 12px;
   }
 
   .cameras-sources-actions {

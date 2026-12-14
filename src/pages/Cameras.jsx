@@ -489,7 +489,7 @@ export default function Cameras() {
   }
 
   const fieldClass =
-    "mt-1.5 w-full rounded-xl border bg-elevated px-3 py-2.5 text-sm font-medium text-ink outline-none transition-colors placeholder:text-dim focus:bg-panel";
+    "mt-1 h-8 w-full rounded-lg border bg-elevated px-2.5 text-xs font-medium text-ink outline-none transition-colors placeholder:text-dim focus:bg-panel";
   const fieldOk = "border-line focus:border-accent";
   const fieldErr =
     "border-danger bg-danger-soft/40 focus:border-danger focus:ring-2 focus:ring-danger/20";
@@ -500,21 +500,19 @@ export default function Cameras() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-5">
+    <div className="ui-page">
       {/* Page header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <span
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-accent"
+            className="ui-icon-box text-accent"
             style={{ background: "var(--theme-brand-soft)" }}
           >
-            <CameraIcon className="h-6 w-6" />
+            <CameraIcon className="h-4 w-4" />
           </span>
           <div>
-            <h1 className="m-0 text-[1.75rem] leading-tight font-bold tracking-tight text-ink">
-              Cameras
-            </h1>
-            <p className="m-0 mt-1 text-sm text-muted">RTSP · Webcam · HTTP sources</p>
+            <h1 className="ui-page-title">Cameras</h1>
+            <p className="ui-section-sub">RTSP · Webcam · HTTP sources</p>
           </div>
         </div>
         <p className="m-0 text-xs font-medium text-muted">
@@ -529,17 +527,17 @@ export default function Cameras() {
       {/* Info banner */}
       <section className="cameras-sources-banner">
         <div className="cameras-sources-content">
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] bg-[#1677E8] text-white shadow-[0_4px_12px_rgba(22,119,232,0.28)]">
+          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#1677E8] text-white shadow-[0_4px_12px_rgba(22,119,232,0.28)]">
             <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
               <path d="M8 7h11M8 12h11M8 17h8" strokeLinecap="round" />
               <path d="M4 6v12" strokeLinecap="round" />
             </svg>
           </span>
           <div className="min-w-0">
-            <h2 className="m-0 text-[1.125rem] leading-none font-bold tracking-tight text-ink">
+            <h2 className="m-0 text-sm font-bold tracking-tight text-ink">
               Cameras & sources
             </h2>
-            <p className="m-0 mt-2 text-[0.875rem] leading-[1.55] text-muted">
+            <p className="m-0 mt-1 text-xs leading-relaxed text-muted">
               Cameras are stored on the backend. Add RTSP, webcam, or HTTP
               sources, then start an enabled camera from{" "}
               <Link
@@ -643,20 +641,20 @@ export default function Cameras() {
       ) : null}
 
       {/* Two columns */}
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.15fr_0.95fr]">
+      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[1.15fr_0.95fr]">
         {/* Add source */}
         <form
           ref={formRef}
           onSubmit={handleSubmit}
           noValidate
-          className="rounded-[18px] border border-[#E5EAF2] bg-panel p-5 shadow-[0_8px_24px_rgba(15,42,74,0.06)] sm:p-6"
+          className="rounded-lg border border-[#E5EAF2] bg-panel p-3 shadow-sm"
         >
           <div className="flex items-start gap-3">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-white">
+            <span className="ui-icon-box bg-accent text-white">
               <PlusIcon className="h-5 w-5" />
             </span>
             <div>
-              <h3 className="m-0 text-lg font-bold text-ink">
+              <h3 className="ui-section-title">
                 {editingId ? "Edit source" : "Add source"}
               </h3>
               <p className="m-0 mt-0.5 text-sm text-muted">
@@ -665,7 +663,7 @@ export default function Cameras() {
             </div>
           </div>
 
-          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="flex flex-col text-xs font-semibold text-muted sm:col-span-2">
               <span>
                 Name
@@ -834,7 +832,7 @@ export default function Cameras() {
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-accent-hover disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-accent-hover disabled:opacity-60"
             >
               <PlusIcon className="h-4 w-4" />
               {saving
@@ -846,7 +844,7 @@ export default function Cameras() {
             <button
               type="button"
               onClick={openCreate}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-accent bg-panel px-4 py-2.5 text-sm font-semibold text-accent hover:bg-accent-soft"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-accent bg-panel px-3 py-1.5 text-xs font-semibold text-accent hover:bg-accent-soft"
             >
               <ResetIcon className="h-4 w-4" />
               Reset
@@ -860,11 +858,11 @@ export default function Cameras() {
         </form>
 
         {/* Saved sources */}
-        <section className="flex min-h-[420px] flex-col rounded-[18px] border border-[#E5EAF2] bg-panel p-5 shadow-[0_8px_24px_rgba(15,42,74,0.06)] sm:p-6">
+        <section className="flex min-h-[320px] flex-col rounded-lg border border-[#E5EAF2] bg-panel p-3 shadow-sm">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="flex items-start gap-3">
               <span
-                className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-accent"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-accent"
                 style={{ background: "var(--theme-brand-soft)" }}
               >
                 <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
@@ -872,7 +870,7 @@ export default function Cameras() {
                 </svg>
               </span>
               <div>
-                <h3 className="m-0 text-lg font-bold text-ink">Saved sources</h3>
+                <h3 className="ui-section-title">Saved sources</h3>
                 <p className="m-0 mt-0.5 text-sm text-muted">Manage your camera sources</p>
               </div>
             </div>
@@ -930,9 +928,9 @@ export default function Cameras() {
                 className="grid h-24 w-24 place-items-center rounded-full"
                 style={{ background: "var(--theme-brand-soft)" }}
               >
-                <CameraIcon className="h-10 w-10 text-accent" />
+                <CameraIcon className="h-8 w-8 text-accent" />
               </span>
-              <h4 className="m-0 mt-5 text-lg font-bold text-ink">No cameras yet</h4>
+              <h4 className="m-0 mt-3 text-sm font-bold text-ink">No cameras yet</h4>
               <p className="m-0 mt-2 max-w-sm text-sm text-muted">
                 Add an RTSP, webcam, or HTTP source using the form on the left.
               </p>
@@ -942,7 +940,7 @@ export default function Cameras() {
                   openCreate();
                   formRef.current?.scrollIntoView({ behavior: "smooth" });
                 }}
-                className="mt-5 inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover"
+                className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover"
               >
                 <PlusIcon className="h-4 w-4" />
                 Add your first camera
@@ -958,7 +956,7 @@ export default function Cameras() {
                 return (
                 <li
                   key={cam.id}
-                  className="rounded-2xl border border-line bg-elevated/40 px-4 py-3.5"
+                  className="rounded-xl border border-line bg-elevated/40 px-3 py-2.5"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">

@@ -18,7 +18,7 @@ function LogoSlot({
   busy,
 }) {
   return (
-    <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+    <article className="ui-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="m-0 text-sm font-semibold text-ink">{title}</h3>
@@ -33,7 +33,7 @@ function LogoSlot({
         </span>
       </div>
 
-      <div className="mt-4 grid place-items-center rounded-xl border border-dashed border-line bg-[#10243a] p-6">
+      <div className="mt-4 grid place-items-center rounded-lg border border-dashed border-line bg-[#10243a] p-4">
         <img src={src} alt={title} className={`object-contain drop-shadow-sm ${previewClass}`} />
       </div>
 
@@ -68,9 +68,9 @@ function LogoSlot({
 
 function ToggleRow({ label, hint, checked, disabled, onChange }) {
   return (
-    <label className="flex items-start justify-between gap-4 rounded-xl border border-line bg-elevated/40 px-3 py-3">
+    <label className="flex items-start justify-between gap-3 rounded-lg border border-line bg-elevated/40 px-2.5 py-2">
       <span className="min-w-0">
-        <span className="block text-sm font-semibold text-ink">{label}</span>
+        <span className="block text-xs font-semibold text-ink">{label}</span>
         {hint ? <span className="mt-0.5 block text-xs text-muted">{hint}</span> : null}
       </span>
       <button
@@ -105,8 +105,10 @@ function SecurityAlarmSettingsCard() {
   async function load() {
     setLoading(true);
     setError(null);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 10000);
     try {
-      const data = await getSecurityAlarmSettings();
+      const data = await getSecurityAlarmSettings({ signal: controller.signal });
       setSettings(data || {});
       setRecipientDraft(
         Array.isArray(data?.email_recipients) ? data.email_recipients.join(", ") : ""
@@ -115,9 +117,14 @@ function SecurityAlarmSettingsCard() {
         data?.email_cooldown_seconds != null ? String(data.email_cooldown_seconds) : "60"
       );
     } catch (err) {
-      setError(err.message || "Could not load alarm settings");
+      setError(
+        err?.name === "AbortError"
+          ? "Settings request timed out"
+          : err.message || "Could not load alarm settings"
+      );
       setSettings(null);
     } finally {
+      window.clearTimeout(timeoutId);
       setLoading(false);
     }
   }
@@ -167,35 +174,53 @@ function SecurityAlarmSettingsCard() {
   }
 
   return (
-    <section className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+    <section className="ui-card">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="m-0 text-base font-semibold text-ink">Security alarm notifications</h2>
-          <p className="mt-1 m-0 max-w-2xl text-sm text-muted">
-            Configure alarm conditions and notification channels. SMTP credentials stay on the
-            backend and are not returned by the API.
+          <h2 className="ui-section-title">Security alarm notifications</h2>
+          <p className="ui-section-sub max-w-2xl">
+            Alarm conditions and notification channels. SMTP credentials stay on the backend.
           </p>
         </div>
         <button
           type="button"
           onClick={load}
-          className="inline-flex h-9 items-center rounded-lg border border-line px-3 text-sm font-semibold text-ink hover:bg-elevated"
+          disabled={loading}
+          className="ui-btn-primary"
         >
-          Refresh
+          {loading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
 
       {loading ? (
-        <p className="m-0 mt-4 text-sm text-muted">Loading settings…</p>
+        <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
+          {[0, 1].map((column) => (
+            <div key={column} className="flex flex-col gap-2.5">
+              {[0, 1, 2, 3].map((row) => (
+                <div
+                  key={row}
+                  className="h-16 animate-pulse rounded-xl border border-line bg-elevated/60"
+                />
+              ))}
+            </div>
+          ))}
+        </div>
       ) : error ? (
-        <div className="mt-4 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
-          {error}{" "}
-          <button type="button" onClick={load} className="font-semibold underline">
+        <div className="mt-3 rounded-xl border border-danger/20 bg-danger-soft/40 px-3 py-4 text-center">
+          <p className="m-0 text-sm font-semibold text-danger">Could not load alarm settings</p>
+          <p className="m-0 mt-1 text-sm text-muted">
+            {error}. Update the API base URL if the tunnel is offline, then retry.
+          </p>
+          <button
+            type="button"
+            onClick={load}
+            className="mt-3 ui-btn-primary"
+          >
             Retry
           </button>
         </div>
       ) : (
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-3 lg:grid-cols-2">
           <div className="flex flex-col gap-2.5">
             <p className="m-0 text-[0.7rem] font-bold tracking-[0.12em] text-dim uppercase">
               Alarm conditions
@@ -281,7 +306,7 @@ function SecurityAlarmSettingsCard() {
                 type="button"
                 disabled={Boolean(busyKey)}
                 onClick={saveRecipients}
-                className="mt-2 inline-flex h-9 items-center rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                className="mt-2 ui-btn-primary"
               >
                 {busyKey === "recipients" ? "Saving…" : "Save recipients"}
               </button>
@@ -296,14 +321,14 @@ function SecurityAlarmSettingsCard() {
                   min="0"
                   value={cooldownDraft}
                   onChange={(event) => setCooldownDraft(event.target.value)}
-                  className="h-10 rounded-xl border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent"
+                  className="h-8 rounded-lg border border-line bg-panel px-2.5 text-xs text-ink outline-none focus:border-accent"
                 />
               </label>
               <button
                 type="button"
                 disabled={Boolean(busyKey)}
                 onClick={saveCooldown}
-                className="mt-2 inline-flex h-9 items-center rounded-lg bg-accent px-3 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                className="mt-2 ui-btn-primary"
               >
                 {busyKey === "cooldown" ? "Saving…" : "Save cooldown"}
               </button>
@@ -368,15 +393,14 @@ export default function Settings() {
   }
 
   return (
-    <div className="flex w-full flex-col gap-4">
+    <div className="ui-page">
       <SecurityAlarmSettingsCard />
 
-      <section className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-        <h2 className="m-0 text-base font-semibold text-ink">Brand logos</h2>
-        <p className="mt-1 m-0 max-w-2xl text-sm text-muted">
-          Replace the sidebar logos used in this browser. Changes are saved locally (not uploaded
-          to the API). Prefer PNG with a transparent background for best results on the dark
-          sidebar.
+      <section className="ui-card">
+        <h2 className="ui-section-title">Brand logos</h2>
+        <p className="ui-section-sub max-w-2xl">
+          Replace the sidebar logos used in this browser. Changes are saved locally. Prefer PNG
+          with a transparent background for the dark sidebar.
         </p>
         {(hasCustomFull || hasCustomMark) && (
           <button
@@ -392,7 +416,7 @@ export default function Settings() {
         )}
       </section>
 
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <section className="grid grid-cols-1 gap-3 lg:grid-cols-2">
         <LogoSlot
           title="Expanded sidebar logo"
           hint="Full wordmark shown when the sidebar is open. Max 1.5 MB."

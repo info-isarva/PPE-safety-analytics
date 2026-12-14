@@ -273,7 +273,7 @@ export default function Incidents() {
             type="button"
             onClick={() => load(true)}
             disabled={refreshing || loading}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-line bg-elevated px-3 py-2.5 text-sm font-semibold transition-colors hover:border-accent/40 hover:bg-panel-hover disabled:cursor-wait disabled:opacity-70 sm:w-auto sm:shrink-0"
+            className="ui-btn-secondary w-full disabled:cursor-wait sm:w-auto sm:shrink-0"
             style={{ color: "var(--theme-ink)" }}
           >
             <svg
@@ -292,7 +292,7 @@ export default function Incidents() {
         }
       />
 
-      <section className="rounded-xl border border-line bg-panel shadow-sm">
+      <section className="ui-card-flush">
         <div className="relative z-10 border-b border-line px-3 py-3 sm:px-4">
           {!loading && !error && filtered.length > 0 ? (
             <Pagination

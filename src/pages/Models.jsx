@@ -371,23 +371,21 @@ export default function Models() {
       polling);
 
   const fieldClass =
-    "mt-1.5 w-full rounded-xl border border-line bg-elevated px-3 py-2.5 text-sm font-medium text-ink outline-none transition-colors placeholder:text-dim focus:border-accent focus:bg-panel";
+    "mt-1 h-8 w-full rounded-lg border border-line bg-elevated px-2.5 text-xs font-medium text-ink outline-none transition-colors placeholder:text-dim focus:border-accent focus:bg-panel";
 
   return (
-    <div className="flex w-full flex-col gap-5">
+    <div className="ui-page">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-start gap-3">
           <span
-            className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-accent"
+            className="ui-icon-box text-accent"
             style={{ background: "var(--theme-brand-soft)" }}
           >
-            <ModelIcon className="h-6 w-6" />
+            <ModelIcon className="h-4 w-4" />
           </span>
           <div>
-            <h1 className="m-0 text-[1.75rem] leading-tight font-bold tracking-tight text-ink">
-              Models
-            </h1>
-            <p className="m-0 mt-1 text-sm text-muted">
+            <h1 className="ui-page-title">Models</h1>
+            <p className="ui-section-sub">
               Upload dataset · Train YOLO · Activate detection model
             </p>
           </div>
@@ -402,14 +400,14 @@ export default function Models() {
       </div>
 
       {/* Active model */}
-      <section className="rounded-[18px] border border-[#B9D9FF] bg-gradient-to-r from-[#F7FBFF] via-[#EFF7FF] to-[#E5F2FF] p-5 shadow-[0_4px_14px_rgba(35,103,166,0.08)] dark:border-line dark:from-panel dark:via-panel dark:to-elevated">
+      <section className="rounded-lg border border-[#B9D9FF] bg-gradient-to-r from-[#F7FBFF] via-[#EFF7FF] to-[#E5F2FF] p-3 shadow-sm dark:border-line dark:from-panel dark:via-panel dark:to-elevated">
         <p className="m-0 text-[0.7rem] font-semibold uppercase tracking-[0.1em] text-muted">
           Active model
         </p>
         {active ? (
           <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="m-0 text-lg font-bold text-ink">{active.name}</h2>
+              <h2 className="ui-section-title">{active.name}</h2>
               <p className="m-0 mt-1 flex flex-wrap items-center gap-2 text-sm text-muted">
                 <StatusPill status="active" />
                 <span>ID {active.id}</span>
@@ -460,16 +458,16 @@ export default function Models() {
         )}
       </section>
 
-      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[1.05fr_0.95fr]">
+      <div className="grid grid-cols-1 items-start gap-3 xl:grid-cols-[1.05fr_0.95fr]">
         {/* Dataset upload + train */}
-        <div className="flex flex-col gap-5">
-          <section className="rounded-[18px] border border-line bg-panel p-5 shadow-[0_8px_24px_rgba(15,42,74,0.06)] sm:p-6">
+        <div className="flex flex-col gap-3">
+          <section className="rounded-lg border border-line bg-panel p-3 shadow-sm">
             <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-white">
+              <span className="ui-icon-box bg-accent text-white">
                 <UploadIcon className="h-5 w-5" />
               </span>
               <div>
-                <h3 className="m-0 text-lg font-bold text-ink">Upload dataset</h3>
+                <h3 className="ui-section-title">Upload dataset</h3>
                 <p className="m-0 mt-0.5 text-sm text-muted">
                   YOLO ZIP with train / val / test images, labels, and classes
                 </p>
@@ -490,7 +488,7 @@ export default function Models() {
               />
             </label>
 
-            <div className="mt-4 rounded-2xl border border-dashed border-line bg-elevated/50 px-4 py-8 text-center">
+            <div className="mt-3 rounded-xl border border-dashed border-line bg-elevated/50 px-3 py-6 text-center">
               <input
                 ref={fileRef}
                 type="file"
@@ -515,7 +513,7 @@ export default function Models() {
                 type="button"
                 disabled={uploading}
                 onClick={() => fileRef.current?.click()}
-                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+                className="mt-4 inline-flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
               >
                 {uploading ? "Uploading…" : "Choose ZIP file"}
               </button>
@@ -558,13 +556,13 @@ export default function Models() {
             ) : null}
           </section>
 
-          <section className="rounded-[18px] border border-line bg-panel p-5 shadow-[0_8px_24px_rgba(15,42,74,0.06)] sm:p-6">
+          <section className="rounded-lg border border-line bg-panel p-3 shadow-sm">
             <div className="flex items-start gap-3">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-accent text-white">
+              <span className="ui-icon-box bg-accent text-white">
                 <TrainIcon className="h-5 w-5" />
               </span>
               <div>
-                <h3 className="m-0 text-lg font-bold text-ink">Train model</h3>
+                <h3 className="ui-section-title">Train model</h3>
                 <p className="m-0 mt-0.5 text-sm text-muted">
                   {selected
                     ? `Dataset ${selected.dataset_id}`
@@ -573,7 +571,7 @@ export default function Models() {
               </div>
             </div>
 
-            <form onSubmit={handleTrain} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <form onSubmit={handleTrain} className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <label className="flex flex-col text-xs font-semibold text-muted sm:col-span-2">
                 Model name
                 <input
@@ -643,7 +641,7 @@ export default function Models() {
                 <button
                   type="submit"
                   disabled={!canTrain || isTrainActive}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-[10px] bg-accent px-4 py-2.5 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   <TrainIcon className="h-4 w-4" />
                   {startingTrain
@@ -658,9 +656,9 @@ export default function Models() {
         </div>
 
         {/* Training progress + models list */}
-        <div className="flex flex-col gap-5">
-          <section className="rounded-[18px] border border-line bg-panel p-5 shadow-[0_8px_24px_rgba(15,42,74,0.06)] sm:p-6">
-            <h3 className="m-0 text-lg font-bold text-ink">Training progress</h3>
+        <div className="flex flex-col gap-3">
+          <section className="rounded-lg border border-line bg-panel p-3 shadow-sm">
+            <h3 className="ui-section-title">Training progress</h3>
             <p className="m-0 mt-0.5 text-sm text-muted">
               Polls <code className="text-xs">GET /training/&#123;job_id&#125;</code>
             </p>
@@ -708,10 +706,10 @@ export default function Models() {
             )}
           </section>
 
-          <section className="rounded-[18px] border border-line bg-panel p-5 shadow-[0_8px_24px_rgba(15,42,74,0.06)] sm:p-6">
+          <section className="rounded-lg border border-line bg-panel p-3 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 className="m-0 text-lg font-bold text-ink">Trained models</h3>
+                <h3 className="ui-section-title">Trained models</h3>
                 <p className="m-0 mt-0.5 text-sm text-muted">
                   Rename or activate for detection
                 </p>

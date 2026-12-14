@@ -184,10 +184,17 @@ export default function SecurityAlarmDetail() {
   ];
 
   return (
-    <div className="flex w-full flex-col gap-4 animate-fade-in">
+    <div className="ui-page animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink />
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={load}
+            className="inline-flex h-9 items-center rounded-lg border border-line bg-panel px-3 text-sm font-semibold text-ink hover:bg-elevated"
+          >
+            Refresh
+          </button>
           <span className="rounded-lg border border-line bg-panel px-2.5 py-1 font-mono text-xs font-semibold text-muted">
             #{alarm.id}
           </span>
@@ -196,7 +203,7 @@ export default function SecurityAlarmDetail() {
       </div>
 
       <section
-        className={`relative overflow-hidden rounded-2xl border bg-panel p-4 shadow-sm sm:p-5 ${
+        className={`relative overflow-hidden ui-card ${
           tone === "danger"
             ? "border-danger/25"
             : tone === "warn"
@@ -222,7 +229,7 @@ export default function SecurityAlarmDetail() {
             <p className="m-0 text-xs font-semibold tracking-[0.12em] text-muted uppercase">
               Security alarm
             </p>
-            <h1 className="m-0 mt-1 text-2xl font-bold text-ink">
+            <h1 className="m-0 mt-1 text-base font-bold text-ink">
               {alarm.violation || "Security alarm"}
             </h1>
             <p className="m-0 mt-1 text-sm text-muted">
@@ -234,7 +241,7 @@ export default function SecurityAlarmDetail() {
 
         <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {facts.map((item) => (
-            <div key={item.label} className="rounded-xl border border-line bg-elevated/50 px-3 py-3">
+            <div key={item.label} className="rounded-lg border border-line bg-elevated/50 px-2.5 py-2">
               <p className="m-0 text-[0.68rem] font-semibold tracking-[0.08em] text-dim uppercase">
                 {item.label}
               </p>
@@ -244,22 +251,35 @@ export default function SecurityAlarmDetail() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.1fr)_minmax(320px,0.9fr)]">
-        <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+      <section className="grid grid-cols-1 gap-3 xl:grid-cols-[minmax(0,1.1fr)_minmax(300px,0.9fr)]">
+        <article className="ui-card">
           <h2 className="m-0 text-sm font-semibold text-ink">Screenshot</h2>
           <p className="m-0 mt-0.5 mb-3 text-xs text-muted">Captured at alarm creation</p>
           <ScreenshotViewer src={screenshotSrc} alt={`Security alarm ${alarm.id}`} />
         </article>
 
-        <div className="flex flex-col gap-4">
-          <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+        <div className="flex flex-col gap-3">
+          <article className="ui-card">
             <h2 className="m-0 text-sm font-semibold text-ink">Lifecycle</h2>
             <ul className="mt-3 m-0 flex list-none flex-col gap-3 p-0">
+              <li className="rounded-lg border border-line bg-elevated/40 px-2.5 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="m-0 text-sm font-semibold text-ink">Created</p>
+                  <span className="text-xs text-muted">{formatTimestamp(alarm.timestamp)}</span>
+                </div>
+                <p className="m-0 mt-1 text-xs text-muted">Alarm opened by the detection pipeline</p>
+              </li>
               {lifecycle.map((item) => (
-                <li key={item.label} className="rounded-xl border border-line bg-elevated/40 px-3 py-3">
+                <li key={item.label} className="rounded-lg border border-line bg-elevated/40 px-2.5 py-2">
                   <div className="flex items-center justify-between gap-2">
                     <p className="m-0 text-sm font-semibold text-ink">{item.label}</p>
-                    <span className="text-xs text-muted">{item.at ? formatTimestamp(item.at) : "Pending"}</span>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-[0.68rem] font-semibold ${
+                        item.at ? "bg-ok-soft text-ok" : "bg-elevated text-muted"
+                      }`}
+                    >
+                      {item.at ? formatTimestamp(item.at) : "Pending"}
+                    </span>
                   </div>
                   <p className="m-0 mt-1 text-xs text-muted">
                     {item.by ? `By ${item.by}` : "No operator recorded"}
@@ -274,7 +294,7 @@ export default function SecurityAlarmDetail() {
             </ul>
           </article>
 
-          <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+          <article className="ui-card">
             <h2 className="m-0 text-sm font-semibold text-ink">Actions</h2>
             <p className="m-0 mt-0.5 text-xs text-muted">
               Acknowledge open alarms, then resolve with optional notes
@@ -288,7 +308,7 @@ export default function SecurityAlarmDetail() {
                 value={operator}
                 onChange={(event) => setOperator(event.target.value)}
                 placeholder="Operator name"
-                className="h-10 rounded-xl border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent"
+                className="h-8 rounded-lg border border-line bg-panel px-2.5 text-xs text-ink outline-none focus:border-accent"
               />
             </label>
 
@@ -310,7 +330,7 @@ export default function SecurityAlarmDetail() {
                 type="button"
                 disabled={!canAcknowledge || Boolean(busy)}
                 onClick={onAcknowledge}
-                className="inline-flex h-10 items-center rounded-xl border border-warn bg-warn-soft px-3 text-sm font-semibold text-warn disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-8 items-center rounded-xl border border-warn bg-warn-soft px-3 text-sm font-semibold text-warn disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy === "ack" ? "Acknowledging…" : "Acknowledge"}
               </button>
@@ -318,7 +338,7 @@ export default function SecurityAlarmDetail() {
                 type="button"
                 disabled={!canResolve || Boolean(busy)}
                 onClick={onResolve}
-                className="inline-flex h-10 items-center rounded-xl bg-accent px-3 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                className="inline-flex h-8 items-center rounded-xl bg-accent px-3 text-sm font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {busy === "resolve" ? "Resolving…" : "Resolve"}
               </button>

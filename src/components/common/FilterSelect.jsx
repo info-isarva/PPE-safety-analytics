@@ -93,7 +93,7 @@ export function FilterSelect({
         aria-labelledby={labelId}
         disabled={disabled}
         onClick={() => setOpen(!open)}
-        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border bg-elevated px-3 py-2.5 text-left text-sm font-semibold shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
+        className={`flex h-8 w-full cursor-pointer items-center justify-between gap-2 rounded-lg border bg-elevated px-2.5 text-left text-xs font-semibold shadow-sm transition-all disabled:cursor-not-allowed disabled:opacity-60 ${
           open
             ? "border-accent bg-panel ring-2 ring-accent/25"
             : "border-line hover:border-line-strong hover:bg-panel"

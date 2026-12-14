@@ -816,7 +816,7 @@ export default function Reports() {
   const previousTable = useMemo(() => toTable(previous), [previous]);
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
       <ReportPageHeader
         report={openReport}
         favorited={Boolean(openReport && favorites.includes(openReport.id))}
@@ -825,7 +825,7 @@ export default function Reports() {
         exporting={exporting}
         exportDisabled={Boolean(openReport?.path && (loading || error))}
       />
-      <section className="grid min-h-[32rem] flex-1 grid-cols-1 overflow-hidden rounded-[18px] border border-line bg-panel shadow-[0_8px_24px_rgba(15,42,74,0.06)] lg:grid-cols-[240px_minmax(0,1fr)]">
+      <section className="grid min-h-0 flex-1 grid-cols-1 overflow-hidden rounded-lg border border-line bg-panel shadow-sm lg:grid-cols-[220px_minmax(0,1fr)]">
         <ReportSidebar
           view={view}
           openId={openId}

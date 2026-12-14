@@ -25,16 +25,13 @@ function titleFor(event) {
 }
 
 export function RecentIncidentsList({ events }) {
-  const list = (events || []).slice(0, 10);
+  const list = (events || []).slice(0, 8);
 
   return (
-    <section className="flex flex-col rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <h3 className="m-0 text-sm font-semibold text-ink">Recent Incidents</h3>
-        <Link
-          to="/incidents"
-          className="text-xs font-semibold text-sky-600 hover:underline dark:text-sky-400"
-        >
+    <section className="ui-card flex flex-col">
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h3 className="ui-section-title">Recent Incidents</h3>
+        <Link to="/incidents" className="text-xs font-semibold text-accent hover:underline">
           View all
         </Link>
       </div>
@@ -42,22 +39,22 @@ export function RecentIncidentsList({ events }) {
       {list.length === 0 ? (
         <p className="m-0 text-sm text-muted">No incidents recorded yet.</p>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-3 p-0">
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {list.map((event, index) => (
             <li key={event.id}>
               <Link
                 to={`/incidents/${event.id}`}
-                className="flex items-start gap-3 rounded-xl p-2 transition-colors hover:bg-elevated"
+                className="flex items-start gap-2.5 rounded-lg px-1.5 py-1.5 transition-colors hover:bg-elevated"
                 style={{ animationDelay: `${index * 40}ms` }}
               >
-                <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-danger-soft text-danger">
-                  <AlertIcon className="h-4 w-4" />
+                <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-danger-soft text-danger">
+                  <AlertIcon className="h-3.5 w-3.5" />
                 </span>
                 <span className="min-w-0">
                   <span className="block truncate text-sm font-semibold text-ink">
                     {titleFor(event)}
                   </span>
-                  <span className="mt-0.5 block text-xs text-muted">
+                  <span className="mt-0.5 block text-[0.7rem] text-muted">
                     Person {event.person_id ?? "—"} · {formatTime(event.timestamp)}
                   </span>
                 </span>

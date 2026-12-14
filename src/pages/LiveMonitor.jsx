@@ -3,26 +3,18 @@ import { MultiCameraLivePanel } from "../components/dashboard/MultiCameraLivePan
 
 export default function LiveMonitor() {
   return (
-    <div className="flex w-full flex-col gap-4">
-      <div>
-        <h2 className="m-0 text-lg font-semibold text-ink">Live Monitor</h2>
-        <p className="m-0 mt-1 text-sm text-muted">
-          Start all cameras and watch each AI feed via its returned stream_url,
-          or use a single source (upload / webcam / one saved camera) below.
-        </p>
-      </div>
-
+    <div className="ui-page">
       <MultiCameraLivePanel />
 
       <div>
-        <h3 className="m-0 text-sm font-semibold text-ink">
-          Single source · zones
-        </h3>
-        <p className="m-0 mt-1 text-xs text-muted">
-          Upload, webcam, or one saved camera with restricted-zone drawing.
-        </p>
+        <div className="mb-2">
+          <h2 className="ui-section-title">Single source</h2>
+          <p className="ui-section-sub">
+            Webcam, upload, or one saved camera with zone drawing
+          </p>
+        </div>
+        <LiveFeedCard compact />
       </div>
-      <LiveFeedCard compact />
     </div>
   );
 }

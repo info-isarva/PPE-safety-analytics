@@ -15,7 +15,7 @@ export function EventTable({ events, emptyMessage = "No incidents found." }) {
 
   if (!events?.length) {
     return (
-      <p className="animate-fade-in px-2 py-8 text-center text-sm text-muted">
+      <p className="animate-fade-in px-2 py-6 text-center text-xs text-muted">
         {emptyMessage}
       </p>
     );
@@ -30,7 +30,7 @@ export function EventTable({ events, emptyMessage = "No incidents found." }) {
               (heading) => (
                 <th
                   key={heading}
-                  className={`whitespace-nowrap border-b border-line px-3 py-3 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted ${
+                  className={`whitespace-nowrap border-b border-line px-3 py-2 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted ${
                     heading === "Action" ? "text-right" : "text-left"
                   }`}
                 >
@@ -58,29 +58,29 @@ export function EventTable({ events, emptyMessage = "No incidents found." }) {
                 }}
                 className="cursor-pointer border-b border-line transition-colors last:border-b-0 hover:bg-accent-soft/60 focus-visible:bg-accent-soft/60 focus-visible:outline-none"
               >
-                <td className="whitespace-nowrap px-3 py-3 font-mono font-semibold text-accent">
+                <td className="whitespace-nowrap px-3 py-2 font-mono font-semibold text-accent">
                   #{event.id}
                 </td>
-                <td className="whitespace-nowrap px-3 py-3">
+                <td className="whitespace-nowrap px-3 py-2">
                   <StatusBadge type={event.event_type} />
                 </td>
                 <td
-                  className="whitespace-nowrap px-3 py-3 font-mono text-[0.9em]"
+                  className="whitespace-nowrap px-3 py-2 font-mono text-[0.9em]"
                   style={{ color: "var(--theme-ink)" }}
                 >
                   {event.person_id ?? "—"}
                 </td>
                 <td
-                  className="whitespace-nowrap px-3 py-3 font-medium"
+                  className="whitespace-nowrap px-3 py-2 font-medium"
                   style={{ color: "var(--theme-ink)" }}
                 >
                   {event.violation || "—"}
                 </td>
-                <td className="whitespace-nowrap px-3 py-3 text-muted">
+                <td className="whitespace-nowrap px-3 py-2 text-muted">
                   {formatTimestamp(event.timestamp)}
                 </td>
                 <td
-                  className="whitespace-nowrap px-3 py-3 text-right"
+                  className="whitespace-nowrap px-3 py-2 text-right"
                   onClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => e.stopPropagation()}
                 >

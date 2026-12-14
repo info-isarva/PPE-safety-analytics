@@ -5,24 +5,48 @@ import { useBrandLogos } from "../../settings/BrandLogoContext";
 import { ViolationAlertListener } from "../alerts/ViolationAlertListener";
 import { ThemeToggle } from "../common/ThemeToggle";
 
-const NAV = [
-  { to: "/", label: "Overview", end: true, icon: OverviewIcon },
-  { to: "/incidents", label: "Incidents", icon: IncidentsIcon },
-  { to: "/alarms", label: "Alarms", icon: AlarmsIcon },
-  { to: "/live", label: "Live View", icon: LiveIcon },
-  { to: "/cameras", label: "Cameras", icon: CamerasIcon },
-  { to: "/models", label: "Models", icon: ModelsIcon },
-  { to: "/reports", label: "Reports", icon: ReportsIcon },
-  { to: "/settings", label: "Settings", icon: SettingsIcon },
-];
-
-const SOON_NAV = [{ label: "Analytics", icon: AnalyticsIcon }];
-
-const SYSTEM_NAV = [
-  { label: "Users", icon: UsersIcon },
-  { label: "Locations", icon: LocationsIcon },
-  { label: "Integrations", icon: IntegrationsIcon },
-  { label: "API Access", icon: ApiIcon },
+const NAV_SECTIONS = [
+  {
+    id: "monitor",
+    label: "Monitor",
+    items: [
+      { to: "/", label: "Overview", end: true, icon: OverviewIcon },
+      { to: "/incidents", label: "Incidents", icon: IncidentsIcon },
+      { to: "/alarms", label: "Alarms", icon: AlarmsIcon },
+      { to: "/live", label: "Live View", icon: LiveIcon },
+    ],
+  },
+  {
+    id: "operations",
+    label: "Operations",
+    items: [
+      { to: "/cameras", label: "Cameras", icon: CamerasIcon },
+      { to: "/models", label: "Models", icon: ModelsIcon },
+    ],
+  },
+  {
+    id: "insights",
+    label: "Insights",
+    items: [
+      { to: "/reports", label: "Reports", icon: ReportsIcon },
+      { label: "Analytics", icon: AnalyticsIcon, soon: true },
+    ],
+  },
+  {
+    id: "admin",
+    label: "Admin",
+    items: [{ to: "/settings", label: "Settings", icon: SettingsIcon }],
+  },
+  {
+    id: "system",
+    label: "System",
+    items: [
+      { label: "Users", icon: UsersIcon, soon: true },
+      { label: "Locations", icon: LocationsIcon, soon: true },
+      { label: "Integrations", icon: IntegrationsIcon, soon: true },
+      { label: "API Access", icon: ApiIcon, soon: true },
+    ],
+  },
 ];
 
 const PAGE_META = {
@@ -32,7 +56,10 @@ const PAGE_META = {
     title: "Security Alarms",
     subtitle: "Overview · history · acknowledge · resolve",
   },
-  "/live": { title: "Live View", subtitle: "Upload · stream · zones" },
+  "/live": {
+    title: "Live View",
+    subtitle: "Multi-camera AI feeds · single source · zones",
+  },
   "/cameras": { title: "Cameras", subtitle: "RTSP · Webcam · HTTP sources" },
   "/models": {
     title: "Models",
@@ -276,124 +303,142 @@ export function AppShell() {
     setCollapsed((value) => !value);
   }
 
-  const sidebarWidth = collapsed ? "lg:w-20" : "lg:w-[270px]";
-  const mainOffset = collapsed ? "lg:ml-20" : "lg:ml-[270px]";
+  const sidebarWidth = collapsed ? "lg:w-16" : "lg:w-[240px]";
+  const mainOffset = collapsed ? "lg:ml-16" : "lg:ml-[240px]";
 
   return (
     <div className="relative min-h-dvh bg-base">
       <ViolationAlertListener />
       <aside
-        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-[270px] flex-col overflow-hidden border-r border-white/5 bg-sidebar text-sidebar-ink transition-all duration-300 ease-out ${sidebarWidth} ${
+        className={`fixed inset-y-0 left-0 z-40 flex h-dvh w-[240px] flex-col overflow-hidden border-r border-white/5 bg-sidebar text-sidebar-ink transition-all duration-300 ease-out ${sidebarWidth} ${
           mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
         }`}
         aria-label="Main navigation"
       >
         <div
           className={`nethra-logo-rail flex shrink-0 items-center border-b border-white/10 ${
-            collapsed ? "h-[68px] justify-center px-2" : "h-[68px] justify-center px-4"
+            collapsed ? "h-14 justify-center px-2" : "h-14 justify-center px-3"
           }`}
         >
           {collapsed ? (
-            <img src={markLogoSrc} alt="Isarva Nethra" className="h-10 w-10 object-contain" />
+            <img src={markLogoSrc} alt="Isarva Nethra" className="h-8 w-8 object-contain" />
           ) : (
             <img
               src={fullLogoSrc}
               alt="Isarva Nethra"
-              className="h-11 w-auto max-w-[180px] object-contain"
+              className="h-9 w-auto max-w-[160px] object-contain"
             />
           )}
         </div>
 
-        <nav className={`flex flex-1 flex-col gap-1 overflow-y-auto p-3 ${collapsed ? "items-center" : ""}`}>
-          {NAV.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                aria-label={item.label}
-                className={({ isActive }) =>
-                  `group relative flex items-center rounded-xl text-sm font-medium transition-colors duration-150 ${
-                    collapsed ? "h-11 w-11 justify-center" : "gap-2.5 px-3 py-2.5"
-                  } ${
-                    isActive
-                      ? "bg-[linear-gradient(135deg,var(--theme-nav-active),var(--theme-nav-active-end))] text-white shadow-sm"
-                      : "text-sidebar-muted hover:bg-white/8 hover:text-white"
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon className="h-4 w-4 shrink-0" />
-                    {!collapsed ? (
-                      <>
-                        <span className="truncate">{item.label}</span>
-                        {isActive ? (
-                          <span className="ml-auto h-2 w-2 rounded-full bg-white" />
-                        ) : null}
-                      </>
-                    ) : (
-                      <span
-                        role="tooltip"
-                        className="pointer-events-none absolute left-full top-1/2 z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-xs font-semibold text-ink opacity-0 shadow-lg transition-opacity group-hover:opacity-100"
+        <nav
+          className={`flex flex-1 flex-col overflow-y-auto px-2 py-2.5 ${
+            collapsed ? "items-center gap-2" : "gap-3"
+          }`}
+        >
+          {NAV_SECTIONS.map((section, sectionIndex) => (
+            <div
+              key={section.id}
+              className={`w-full ${collapsed ? "flex flex-col items-center gap-1" : ""}`}
+            >
+              {collapsed ? (
+                sectionIndex > 0 ? <div className="mb-1 h-px w-7 bg-white/10" /> : null
+              ) : (
+                <p className="m-0 mb-1.5 px-2.5 text-[0.62rem] font-bold tracking-[0.16em] text-[#7f96b3] uppercase">
+                  {section.label}
+                </p>
+              )}
+
+              <div className={`flex flex-col ${collapsed ? "items-center gap-1" : "gap-0.5"}`}>
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+
+                  if (item.soon || !item.to) {
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        title="Coming soon"
+                        aria-label={`${item.label} (coming soon)`}
+                        className={`group relative flex cursor-default items-center rounded-md text-xs font-medium text-[#7f96b3]/70 ${
+                          collapsed ? "h-8 w-8 justify-center" : "h-8 gap-2 px-2"
+                        }`}
                       >
-                        {item.label}
-                      </span>
-                    )}
-                  </>
-                )}
-              </NavLink>
-            );
-          })}
+                        <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white/4 text-[#7f96b3]">
+                          <Icon className="h-3.5 w-3.5" />
+                        </span>
+                        {!collapsed ? (
+                          <>
+                            <span className="truncate">{item.label}</span>
+                            <span className="ml-auto rounded bg-white/6 px-1.5 py-0.5 text-[0.58rem] font-semibold tracking-wide text-[#7f96b3] uppercase">
+                              Soon
+                            </span>
+                          </>
+                        ) : (
+                          <span
+                            role="tooltip"
+                            className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-xs font-semibold text-ink opacity-0 shadow-lg transition-opacity group-hover:opacity-100"
+                          >
+                            {item.label} · Soon
+                          </span>
+                        )}
+                      </button>
+                    );
+                  }
 
-          {SOON_NAV.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                title="Coming soon"
-                className={`group relative flex cursor-default items-center rounded-xl text-sm font-medium text-sidebar-muted/70 ${
-                  collapsed ? "h-11 w-11 justify-center" : "gap-2.5 px-3 py-2.5"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {!collapsed ? <span>{item.label}</span> : null}
-              </button>
-            );
-          })}
-
-          {!collapsed ? (
-            <p className="m-0 mt-4 px-3 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-sidebar-muted/80">
-              System
-            </p>
-          ) : (
-            <div className="my-2 h-px w-8 bg-white/10" />
-          )}
-
-          {SYSTEM_NAV.map((item) => {
-            const Icon = item.icon;
-            return (
-              <button
-                key={item.label}
-                type="button"
-                title="Coming soon"
-                className={`group relative flex cursor-default items-center rounded-xl text-sm font-medium text-sidebar-muted/70 ${
-                  collapsed ? "h-11 w-11 justify-center" : "gap-2.5 px-3 py-2.5"
-                }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                {!collapsed ? <span>{item.label}</span> : null}
-              </button>
-            );
-          })}
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      aria-label={item.label}
+                      title={collapsed ? item.label : undefined}
+                      className={({ isActive }) =>
+                        `group relative flex items-center rounded-md text-xs font-semibold transition-colors duration-150 ${
+                          collapsed ? "h-8 w-8 justify-center" : "h-8 gap-2 px-2"
+                        } ${
+                          isActive
+                            ? "bg-[linear-gradient(135deg,var(--theme-nav-active),var(--theme-nav-active-end))] text-white shadow-[0_4px_12px_rgba(22,119,232,0.25)]"
+                            : "text-[#9bb0c9] hover:bg-white/7 hover:text-white"
+                        }`
+                      }
+                    >
+                      {({ isActive }) => (
+                        <>
+                          {!collapsed && isActive ? (
+                            <span className="absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-r-full bg-white/90" />
+                          ) : null}
+                          <span
+                            className={`grid h-6 w-6 shrink-0 place-items-center rounded-md ${
+                              isActive ? "bg-white/15 text-white" : "bg-white/5 text-[#9bb0c9] group-hover:bg-white/10 group-hover:text-white"
+                            }`}
+                          >
+                            <Icon className="h-3.5 w-3.5" />
+                          </span>
+                          {!collapsed ? (
+                            <span className="truncate">{item.label}</span>
+                          ) : (
+                            <span
+                              role="tooltip"
+                              className="pointer-events-none absolute top-1/2 left-full z-50 ml-3 -translate-y-1/2 whitespace-nowrap rounded-md border border-line bg-panel px-2.5 py-1.5 text-xs font-semibold text-ink opacity-0 shadow-lg transition-opacity group-hover:opacity-100"
+                            >
+                              {item.label}
+                            </span>
+                          )}
+                        </>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        <div className={`border-t border-white/10 p-3 ${collapsed ? "flex justify-center" : ""}`}>
+        <div className={`border-t border-white/10 p-2 ${collapsed ? "flex justify-center" : ""}`}>
           <div
-            className={`flex w-full items-center gap-2 rounded-xl border border-white/10 bg-[#123B66] ${
-              collapsed ? "h-11 w-11 justify-center" : "px-3 py-2.5"
+            className={`flex w-full items-center gap-2 rounded-lg border border-white/10 bg-[#123B66] ${
+              collapsed ? "h-8 w-8 justify-center" : "px-2.5 py-2"
             }`}
           >
             <span
@@ -430,10 +475,10 @@ export function AppShell() {
       ) : null}
 
       <div className={`flex h-dvh min-h-0 min-w-0 flex-col overflow-hidden transition-[margin] duration-300 ${mainOffset}`}>
-        <header className="nethra-header sticky top-0 z-20 flex h-[68px] items-center gap-3 px-3 sm:gap-4 sm:px-5">
+        <header className="nethra-header sticky top-0 z-20 flex h-14 items-center gap-2.5 px-3 sm:gap-3 sm:px-4">
           <button
             type="button"
-            className="nethra-header-btn grid h-10 w-10 shrink-0 place-items-center rounded-xl border text-ink transition-colors"
+            className="nethra-header-btn grid h-8 w-8 shrink-0 place-items-center rounded-lg border text-ink transition-colors"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
             onClick={handleSidebarToggle}
           >
@@ -441,27 +486,27 @@ export function AppShell() {
           </button>
 
           <label className="relative hidden min-w-0 flex-1 md:block">
-            <span className="relative block w-full max-w-[560px]">
-              <SearchIcon className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[color:var(--nethra-lime)]" />
+            <span className="relative block w-full max-w-[480px]">
+              <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 text-[color:var(--nethra-lime)]" />
               <input
                 id="nethra-header-search"
                 value={headerSearch}
                 onChange={(e) => setHeaderSearch(e.target.value)}
                 placeholder="Search cameras, locations, or settings..."
-                className="nethra-header-search h-11 w-full rounded-xl border pr-16 pl-10 text-sm outline-none transition-shadow"
+                className="nethra-header-search h-8 w-full rounded-lg border pr-14 pl-8 text-xs outline-none transition-shadow"
               />
-              <span className="nethra-header-kbd pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 rounded-md border px-1.5 py-0.5 text-[0.65rem] font-semibold">
+              <span className="nethra-header-kbd pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded border px-1.5 py-0.5 text-[0.6rem] font-semibold">
                 Ctrl + K
               </span>
             </span>
           </label>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2">
             <div className="nethra-header-theme">
               <ThemeToggle />
             </div>
             <span
-              className={`hidden items-center gap-1.5 rounded-full px-2.5 py-1 text-[0.7rem] font-semibold sm:inline-flex ${
+              className={`hidden items-center gap-1.5 rounded-full px-2 py-0.5 text-[0.65rem] font-semibold sm:inline-flex ${
                 apiOk ? "nethra-header-live" : "bg-white/10 text-[#9bb0c9]"
               }`}
             >
@@ -478,38 +523,40 @@ export function AppShell() {
             </span>
             <button
               type="button"
-              className="nethra-header-btn relative grid h-10 w-10 place-items-center rounded-xl border transition-colors"
+              className="nethra-header-btn relative grid h-8 w-8 place-items-center rounded-lg border transition-colors"
               aria-label="Notifications"
             >
-              <BellIcon className="h-4 w-4" />
-              <span className="absolute top-1.5 right-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-danger px-1 text-[0.6rem] font-bold text-white">
+              <BellIcon className="h-3.5 w-3.5" />
+              <span className="absolute top-1 right-1 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-danger px-0.5 text-[0.55rem] font-bold text-white">
                 3
               </span>
             </button>
             <button
               type="button"
-              className="nethra-header-admin hidden items-center gap-2 rounded-xl border py-1.5 pr-2.5 pl-1.5 sm:inline-flex"
+              className="nethra-header-admin hidden items-center gap-1.5 rounded-lg border py-1 pr-2 pl-1 sm:inline-flex"
             >
-              <span className="nethra-header-admin-avatar grid h-8 w-8 place-items-center rounded-full text-xs font-bold">
+              <span className="nethra-header-admin-avatar grid h-6 w-6 place-items-center rounded-full text-[0.65rem] font-bold">
                 A
               </span>
-              <span className="text-sm font-semibold text-[#eaf4ff]">Admin</span>
-              <svg className="h-3.5 w-3.5 text-[#9bb0c9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <span className="text-xs font-semibold text-[#eaf4ff]">Admin</span>
+              <svg className="h-3 w-3 text-[#9bb0c9]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="m6 9 6 6 6-6" strokeLinecap="round" />
               </svg>
             </button>
           </div>
         </header>
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-auto p-4 sm:p-6 lg:p-7">
+        <main className="flex min-h-0 flex-1 flex-col overflow-auto p-2.5 pb-6 sm:p-3 sm:pb-8">
           <div key={location.pathname} className="animate-fade-up flex min-h-full flex-1 flex-col">
             {location.pathname === "/cameras" ||
             location.pathname === "/models" ||
-            location.pathname === "/reports" ? null : (
-              <div className="mb-4 hidden shrink-0 sm:block">
-                <p className="m-0 text-xl font-bold text-ink">{page.title}</p>
+            location.pathname === "/reports" ||
+            location.pathname === "/alarms" ||
+            location.pathname.startsWith("/alarms/") ? null : (
+              <div className="mb-2 hidden shrink-0 sm:block">
+                <p className="m-0 text-base font-bold text-ink">{page.title}</p>
                 {page.subtitle ? (
-                  <p className="m-0 mt-0.5 text-sm text-muted">{page.subtitle}</p>
+                  <p className="m-0 mt-0.5 text-[0.7rem] text-muted">{page.subtitle}</p>
                 ) : null}
               </div>
             )}

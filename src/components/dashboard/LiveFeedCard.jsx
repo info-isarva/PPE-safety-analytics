@@ -680,29 +680,14 @@ export function LiveFeedCard({ compact = false }) {
 
   return (
     <div
-      className={`grid h-full gap-3 ${
-        compact ? "lg:grid-cols-[minmax(0,1fr)_240px]" : "grid-cols-1"
+      className={`grid h-full items-stretch gap-2.5 ${
+        compact ? "lg:grid-cols-[minmax(0,1fr)_220px]" : "grid-cols-1"
       }`}
     >
-      <section className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-panel shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line px-4 py-3">
-          <div className="min-w-0">
+      <section className="ui-card-flush flex min-w-0 flex-col overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
+          <div className="min-w-0 flex items-center gap-2">
             <h3 className="m-0 text-sm font-semibold text-ink">Live Feed</h3>
-            <p className="m-0 text-xs text-muted">
-              {label
-                ? `AI-annotated stream · ${label}${
-                    isWebcam
-                      ? " · webcam"
-                      : isRtsp
-                        ? " · rtsp"
-                        : isHttp
-                          ? " · http"
-                          : ""
-                  }`
-                : "Upload · webcam · or start a saved camera"}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
             <StatusChip
               status={status}
               tone={tone}
@@ -710,6 +695,20 @@ export function LiveFeedCard({ compact = false }) {
               isLiveSource={isCameraJob}
               sourceType={sourceType}
             />
+            {label ? (
+              <span className="truncate text-[0.7rem] text-muted">
+                {label}
+                {isWebcam
+                  ? " · webcam"
+                  : isRtsp
+                    ? " · rtsp"
+                    : isHttp
+                      ? " · http"
+                      : ""}
+              </span>
+            ) : null}
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
             <input
               ref={fileInputRef}
               type="file"
@@ -721,26 +720,26 @@ export function LiveFeedCard({ compact = false }) {
               type="button"
               disabled={busy}
               onClick={handleStartWebcam}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-elevated px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent/40 hover:bg-accent-soft disabled:cursor-wait disabled:opacity-70"
+              className="ui-btn border border-line bg-elevated text-ink hover:border-accent/40 hover:bg-accent-soft disabled:cursor-wait disabled:opacity-70"
             >
               <CameraIcon className="h-3.5 w-3.5 text-accent" />
-              {startingWebcam ? "Starting…" : "Start Webcam"}
+              {startingWebcam ? "Starting…" : "Webcam"}
             </button>
             <button
               type="button"
               disabled={busy}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-line bg-elevated px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-accent/40 hover:bg-accent-soft disabled:cursor-wait disabled:opacity-70"
+              className="ui-btn border border-line bg-elevated text-ink hover:border-accent/40 hover:bg-accent-soft disabled:cursor-wait disabled:opacity-70"
             >
               <UploadIcon className="h-3.5 w-3.5 text-accent" />
-              {uploading ? "Uploading…" : "Upload Video"}
+              {uploading ? "Uploading…" : "Upload"}
             </button>
             {canStop ? (
               <button
                 type="button"
                 disabled={stopping}
                 onClick={handleStop}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-danger/30 bg-danger-soft px-3 py-1.5 text-xs font-semibold text-danger hover:opacity-90 disabled:opacity-60"
+                className="ui-btn border border-danger/30 bg-danger-soft text-danger hover:opacity-90 disabled:opacity-60"
               >
                 {stopping ? "Stopping…" : "Stop"}
               </button>
@@ -748,15 +747,15 @@ export function LiveFeedCard({ compact = false }) {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2">
-          <span className="text-[0.7rem] font-semibold uppercase tracking-wide text-muted">
-            Saved source
+        <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
+          <span className="text-[0.65rem] font-semibold uppercase tracking-wide text-muted">
+            Saved
           </span>
           <select
             value={selectedCameraId}
             onChange={(e) => setSelectedCameraId(e.target.value)}
             disabled={busy}
-            className="min-w-[10rem] flex-1 rounded-xl border border-line bg-elevated px-2.5 py-1.5 text-xs font-medium text-ink outline-none focus:border-accent disabled:opacity-60 sm:flex-none sm:min-w-[14rem]"
+            className="ui-field min-w-[10rem] flex-1 sm:flex-none sm:min-w-[14rem]"
           >
             <option value="">
               {camerasLoading
@@ -776,15 +775,15 @@ export function LiveFeedCard({ compact = false }) {
             type="button"
             disabled={busy || !selectedCameraId || camerasLoading}
             onClick={handleStartSavedCamera}
-            className="inline-flex cursor-pointer items-center rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+            className="ui-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {startingSaved ? "Starting…" : "Start selected"}
+            {startingSaved ? "Starting…" : "Start"}
           </button>
           <Link
             to="/cameras"
-            className="text-xs font-semibold text-sky-600 hover:underline dark:text-sky-400"
+            className="text-xs font-semibold text-accent hover:underline"
           >
-            Manage cameras
+            Manage
           </Link>
         </div>
 
@@ -792,12 +791,12 @@ export function LiveFeedCard({ compact = false }) {
           !isWebcam &&
           !isRtsp &&
           !isHttp && (
-          <div className="border-b border-line px-4 py-2">
+          <div className="border-b border-line px-3 py-1.5">
             <div className="flex items-center justify-between text-[0.7rem] font-semibold text-muted">
               <span>{status === "queued" ? "Queued" : "Processing"}</span>
               <span>{Math.round(progress)}%</span>
             </div>
-            <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-line">
+            <div className="mt-1 h-1 overflow-hidden rounded-full bg-line">
               <div
                 className="h-full rounded-full bg-accent transition-all duration-500"
                 style={{ width: `${Math.min(100, Math.max(progress, 4))}%` }}
@@ -807,16 +806,15 @@ export function LiveFeedCard({ compact = false }) {
         )}
         {(status === "queued" || status === "processing") &&
         (isWebcam || isRtsp || isHttp) ? (
-          <div className="border-b border-line px-4 py-2">
+          <div className="border-b border-line px-3 py-1.5">
             <p className="m-0 text-[0.7rem] font-semibold text-muted">
-              Live source ({sourceType}) · progress stays 0 (no fixed frame
-              count)
+              Live source ({sourceType}) · continuous stream
             </p>
           </div>
         ) : null}
 
         {error ? (
-          <p className="m-0 border-b border-line bg-danger-soft px-4 py-2 text-xs text-danger">
+          <p className="m-0 border-b border-line bg-danger-soft px-3 py-1.5 text-xs text-danger">
             {error}
           </p>
         ) : null}
@@ -824,7 +822,7 @@ export function LiveFeedCard({ compact = false }) {
         <div
           ref={stageRef}
           className={`relative flex flex-1 items-center justify-center bg-[#0b1220] transition-colors ${
-            compact ? "min-h-[360px]" : "min-h-[280px] sm:min-h-[360px]"
+            compact ? "min-h-[200px] max-h-[380px]" : "min-h-[220px] sm:min-h-[300px]"
           } ${drawing ? "cursor-crosshair" : ""} ${
             dragOver ? "ring-2 ring-inset ring-accent" : ""
           }`}
@@ -937,6 +935,7 @@ export function LiveFeedCard({ compact = false }) {
             <EmptyFeed
               uploading={uploading}
               startingWebcam={startingWebcam}
+              compact={compact}
               onUpload={() => fileInputRef.current?.click()}
               onStartWebcam={handleStartWebcam}
             />
@@ -998,70 +997,67 @@ export function LiveFeedCard({ compact = false }) {
           ) : null}
         </div>
 
-        <div className="flex flex-col gap-2 border-t border-line px-4 py-3">
-          <div className="flex flex-wrap items-center gap-2">
-            {!drawing ? (
-              <>
-                <button
-                  type="button"
-                  disabled={!jobId || !streamUrl}
-                  onClick={startDrawing}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <PolygonIcon className="h-3.5 w-3.5" />
-                  Draw Restricted Zone
-                </button>
-                {savedPoints.length > 0 ? (
-                  <button
-                    type="button"
-                    disabled={savingZone}
-                    onClick={clearSavedZone}
-                    className="inline-flex cursor-pointer items-center rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:bg-elevated disabled:opacity-50"
-                  >
-                    Clear Zone
-                  </button>
-                ) : null}
-              </>
-            ) : (
-              <>
-                <button
-                  id="ppe-save-zone-btn"
-                  type="button"
-                  disabled={savingZone || draftPoints.length < 3}
-                  onClick={saveZone}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  {savingZone ? "Saving…" : "Save Zone"}
-                </button>
+        <div className="flex flex-wrap items-center gap-2 border-t border-line px-3 py-2">
+          {!drawing ? (
+            <>
+              <button
+                type="button"
+                disabled={!jobId || !streamUrl}
+                onClick={startDrawing}
+                className="ui-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <PolygonIcon className="h-3.5 w-3.5" />
+                Draw zone
+              </button>
+              {savedPoints.length > 0 ? (
                 <button
                   type="button"
                   disabled={savingZone}
-                  onClick={clearDraft}
-                  className="inline-flex cursor-pointer items-center rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:bg-elevated"
+                  onClick={clearSavedZone}
+                  className="ui-btn border border-line text-muted hover:bg-elevated disabled:opacity-50"
                 >
-                  Clear Points
+                  Clear zone
                 </button>
-                <button
-                  type="button"
-                  disabled={savingZone}
-                  onClick={cancelDrawing}
-                  className="inline-flex cursor-pointer items-center rounded-xl border border-line px-3 py-1.5 text-xs font-semibold text-muted hover:bg-elevated"
-                >
-                  Cancel
-                </button>
-              </>
-            )}
-            {frameSize.w > 0 ? (
-              <span className="ml-auto text-[0.7rem] text-dim">
-                Frame {frameSize.w}×{frameSize.h}
-              </span>
-            ) : null}
-          </div>
-          <p className="m-0 text-[0.7rem] text-muted">
-            Webcam uses the server camera · Max upload{" "}
-            {formatBytes(MAX_UPLOAD_BYTES)}. Screenshots stay on Incidents as
-            evidence only.
-          </p>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <button
+                id="ppe-save-zone-btn"
+                type="button"
+                disabled={savingZone || draftPoints.length < 3}
+                onClick={saveZone}
+                className="ui-btn-primary disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {savingZone ? "Saving…" : "Save zone"}
+              </button>
+              <button
+                type="button"
+                disabled={savingZone}
+                onClick={clearDraft}
+                className="ui-btn border border-line text-muted hover:bg-elevated"
+              >
+                Clear points
+              </button>
+              <button
+                type="button"
+                disabled={savingZone}
+                onClick={cancelDrawing}
+                className="ui-btn border border-line text-muted hover:bg-elevated"
+              >
+                Cancel
+              </button>
+            </>
+          )}
+          {frameSize.w > 0 ? (
+            <span className="ml-auto text-[0.65rem] text-dim">
+              {frameSize.w}×{frameSize.h}
+            </span>
+          ) : (
+            <span className="ml-auto text-[0.65rem] text-dim">
+              Max {formatBytes(MAX_UPLOAD_BYTES)}
+            </span>
+          )}
         </div>
       </section>
 
@@ -1134,28 +1130,34 @@ function JobHistoryPanel({
   onRetry,
 }) {
   return (
-    <aside className="rounded-2xl border border-line bg-panel p-3 shadow-sm">
-      <h4 className="m-0 text-sm font-semibold text-ink">Job history</h4>
-      <p className="m-0 mt-0.5 text-[0.7rem] text-muted">
-        From server · reopen any upload
-      </p>
+    <aside className="flex h-full min-h-0 flex-col overflow-hidden rounded-xl border border-line bg-panel shadow-sm">
+      <div className="border-b border-line px-2.5 py-2">
+        <h4 className="m-0 text-xs font-bold text-ink">Job history</h4>
+        <p className="m-0 text-[0.65rem] text-muted">Reopen past uploads</p>
+      </div>
+      <div className="flex-1 overflow-y-auto p-2">
       {loading && history.length === 0 ? (
-        <p className="mt-4 m-0 text-xs text-muted">Loading jobs…</p>
+        <p className="m-0 py-3 text-center text-xs text-muted">Loading…</p>
       ) : error && history.length === 0 ? (
-        <div className="mt-4 flex flex-col gap-2">
+        <div className="flex flex-col gap-2 py-2">
           <p className="m-0 text-xs text-danger">{error}</p>
           <button
             type="button"
             onClick={onRetry}
-            className="cursor-pointer rounded-lg border border-line px-2 py-1.5 text-xs font-semibold text-ink hover:bg-elevated"
+            className="ui-btn border border-line text-ink hover:bg-elevated"
           >
             Retry
           </button>
         </div>
       ) : history.length === 0 ? (
-        <p className="mt-4 m-0 text-xs text-muted">No jobs yet.</p>
+        <div className="rounded-md border border-dashed border-line bg-elevated/40 px-2 py-4 text-center">
+          <p className="m-0 text-xs font-medium text-muted">No jobs yet</p>
+          <p className="m-0 mt-0.5 text-[0.65rem] text-dim">
+            Uploads appear here
+          </p>
+        </div>
       ) : (
-        <ul className="m-0 mt-3 flex list-none flex-col gap-2 p-0">
+        <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
           {error ? (
             <li className="text-[0.65rem] text-danger">{error}</li>
           ) : null}
@@ -1165,7 +1167,7 @@ function JobHistoryPanel({
                 type="button"
                 disabled={disabled}
                 onClick={() => onOpen(item)}
-                className={`w-full cursor-pointer rounded-xl border px-2.5 py-2 text-left transition-colors ${
+                className={`w-full cursor-pointer rounded-md border px-2 py-1.5 text-left transition-colors ${
                   item.job_id === activeId
                     ? "border-accent bg-accent-soft"
                     : "border-line hover:bg-elevated"
@@ -1186,6 +1188,7 @@ function JobHistoryPanel({
           ))}
         </ul>
       )}
+      </div>
     </aside>
   );
 }
@@ -1248,42 +1251,66 @@ function StatusChip({
   );
 }
 
-function EmptyFeed({ uploading, startingWebcam, onUpload, onStartWebcam }) {
+function EmptyFeed({
+  uploading,
+  startingWebcam,
+  compact = false,
+  onUpload,
+  onStartWebcam,
+}) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 p-6 text-center">
-      <div className="grid h-16 w-16 place-items-center rounded-2xl border border-white/15 bg-white/10 text-white/80 shadow-sm">
-        <CameraIcon className="h-7 w-7" />
+    <div
+      className={`flex flex-col items-center justify-center text-center ${
+        compact ? "gap-2 p-4" : "gap-3 p-6"
+      }`}
+    >
+      <div
+        className={`grid place-items-center border border-white/15 bg-white/10 text-white/80 ${
+          compact
+            ? "h-11 w-11 rounded-xl"
+            : "h-16 w-16 rounded-2xl shadow-sm"
+        }`}
+      >
+        <CameraIcon className={compact ? "h-5 w-5" : "h-7 w-7"} />
       </div>
       <p className="m-0 text-sm font-semibold text-white">
         {startingWebcam
           ? "Starting webcam…"
           : uploading
             ? "Uploading video…"
-            : "Start webcam or drop an .mp4"}
+            : "Drop an .mp4 or use the toolbar"}
       </p>
-      <p className="m-0 max-w-sm text-xs text-white/70">
-        AI-annotated stream with detections and zones. Not incident screenshots.
-      </p>
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <button
-          type="button"
-          onClick={onStartWebcam}
-          disabled={uploading || startingWebcam}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-60"
-        >
-          <CameraIcon className="h-3.5 w-3.5" />
-          {startingWebcam ? "Starting…" : "Start Webcam"}
-        </button>
-        <button
-          type="button"
-          onClick={onUpload}
-          disabled={uploading || startingWebcam}
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
-        >
-          <UploadIcon className="h-3.5 w-3.5" />
-          Upload Video
-        </button>
-      </div>
+      {!compact ? (
+        <>
+          <p className="m-0 max-w-sm text-xs text-white/70">
+            AI-annotated stream with detections and zones.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={onStartWebcam}
+              disabled={uploading || startingWebcam}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-white/30 bg-white/10 px-3 py-2 text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-60"
+            >
+              <CameraIcon className="h-3.5 w-3.5" />
+              {startingWebcam ? "Starting…" : "Start Webcam"}
+            </button>
+            <button
+              type="button"
+              onClick={onUpload}
+              disabled={uploading || startingWebcam}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-accent px-3 py-2 text-xs font-semibold text-white hover:bg-accent-hover disabled:opacity-60"
+            >
+              <UploadIcon className="h-3.5 w-3.5" />
+              Upload Video
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="m-0 text-[0.7rem] text-white/65">
+          Use Webcam / Upload above, or drag a file here
+        </p>
+      )}
     </div>
   );
 }

@@ -17,11 +17,11 @@ export function EventTypeBreakdown({ events }) {
   const zonePct = total ? Math.round((zone / total) * 100) : 0;
 
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-      <h3 className="m-0 mb-1 text-sm font-semibold text-ink">Event Types</h3>
-      <p className="m-0 mb-4 text-xs text-muted">PPE vs zone violations</p>
+    <section className="ui-card flex h-full flex-col">
+      <h3 className="ui-section-title">Event Types</h3>
+      <p className="ui-section-sub mb-3">PPE vs zone violations</p>
 
-      <div className="flex flex-1 flex-col justify-center gap-4">
+      <div className="flex flex-1 flex-col justify-center gap-3">
         <BreakdownRow
           label="PPE Violations"
           count={ppe}

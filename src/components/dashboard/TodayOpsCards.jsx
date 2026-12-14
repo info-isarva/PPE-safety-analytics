@@ -39,34 +39,26 @@ export function TodayOpsCards({ events = [], jobs = [], jobsLoading = false }) {
   const topJob = activeJobs[0];
 
   return (
-    <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-      <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-        <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted">
-          Today’s violations
-        </p>
-        <p className="mt-2 m-0 text-3xl font-bold tabular-nums text-danger">
-          {todayCount}
-        </p>
-        <p className="mt-1 m-0 text-xs text-muted">
-          Since midnight · all-time list still on KPIs above
-        </p>
+    <section className="grid grid-cols-1 gap-2.5 md:grid-cols-3">
+      <article className="ui-card">
+        <p className="ui-label">Today’s violations</p>
+        <p className="ui-metric-value text-danger">{todayCount}</p>
+        <p className="ui-section-sub">Since midnight</p>
       </article>
 
-      <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-        <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted">
-          PPE vs Zone today
-        </p>
-        <div className="mt-3 flex items-end gap-4">
+      <article className="ui-card">
+        <p className="ui-label">PPE vs Zone today</p>
+        <div className="mt-1.5 flex items-end gap-4">
           <div>
-            <p className="m-0 text-2xl font-bold tabular-nums text-danger">{ppeToday}</p>
-            <p className="m-0 text-xs font-medium text-muted">PPE</p>
+            <p className="m-0 text-lg font-bold tabular-nums text-danger">{ppeToday}</p>
+            <p className="m-0 text-[0.65rem] font-medium text-muted">PPE</p>
           </div>
           <div>
-            <p className="m-0 text-2xl font-bold tabular-nums text-warn">{zoneToday}</p>
-            <p className="m-0 text-xs font-medium text-muted">Zone</p>
+            <p className="m-0 text-lg font-bold tabular-nums text-warn">{zoneToday}</p>
+            <p className="m-0 text-[0.65rem] font-medium text-muted">Zone</p>
           </div>
         </div>
-        <div className="mt-3 flex h-2 overflow-hidden rounded-full bg-line">
+        <div className="mt-2 flex h-1 overflow-hidden rounded-full bg-line">
           {splitTotal === 0 ? (
             <div className="h-full w-full bg-line" />
           ) : (
@@ -86,34 +78,25 @@ export function TodayOpsCards({ events = [], jobs = [], jobsLoading = false }) {
         </div>
       </article>
 
-      <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+      <article className="ui-card">
         <div className="flex items-start justify-between gap-2">
-          <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted">
-            Active video jobs
-          </p>
-          <Link
-            to="/live"
-            className="shrink-0 text-xs font-semibold text-sky-600 hover:underline dark:text-sky-400"
-          >
+          <p className="ui-label">Active video jobs</p>
+          <Link to="/live" className="shrink-0 text-xs font-semibold text-accent hover:underline">
             Open Live
           </Link>
         </div>
-        <p
-          className={`mt-2 m-0 text-3xl font-bold tabular-nums ${
-            activeCount > 0 ? "text-accent" : "text-ink"
-          }`}
-        >
+        <p className={`ui-metric-value ${activeCount > 0 ? "text-accent" : "text-ink"}`}>
           {jobsLoading && jobs.length === 0 ? "…" : activeCount}
         </p>
         {topJob ? (
-          <p className="mt-1 m-0 truncate text-xs text-muted">
+          <p className="ui-section-sub truncate">
             {topJob.filename} · {topJob.status}
             {topJob.status === "processing"
               ? ` · ${Math.round(Number(topJob.progress) || 0)}%`
               : ""}
           </p>
         ) : (
-          <p className="mt-1 m-0 text-xs text-muted">
+          <p className="ui-section-sub">
             {jobsLoading ? "Checking jobs…" : "No queued or processing uploads"}
           </p>
         )}

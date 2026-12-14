@@ -54,14 +54,14 @@ export function EventsTrendChart({ events }) {
   const stroke = theme === "dark" ? "#f5b800" : "#d97706";
 
   return (
-    <section className="flex h-full flex-col rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-      <h3 className="m-0 mb-1 text-sm font-semibold text-ink">Events by Day</h3>
-      <p className="m-0 mb-3 text-xs text-muted">Daily incident volume</p>
-      <div className="min-h-[160px] flex-1">
+    <section className="ui-card flex h-full flex-col">
+      <h3 className="ui-section-title">Events by Day</h3>
+      <p className="ui-section-sub mb-2.5">Daily incident volume</p>
+      <div className="min-h-[140px] flex-1">
         {data.length === 0 ? (
           <p className="m-0 text-sm text-muted">No event timestamps available.</p>
         ) : (
-          <ResponsiveContainer width="100%" height={160}>
+          <ResponsiveContainer width="100%" height={120}>
             <AreaChart data={data} margin={{ top: 8, right: 8, left: 4, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke={grid} vertical={false} />
               <XAxis

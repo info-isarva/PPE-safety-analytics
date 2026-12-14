@@ -1,6 +1,7 @@
 export function StatusBadge({ type }) {
   const isPpe = type === "PPE_VIOLATION";
   const isZone = type === "ZONE_VIOLATION" || type === "RESTRICTED_ZONE";
+  const isAlarm = type === "SECURITY_ALARM";
 
   let label = type || "UNKNOWN";
   let classes =
@@ -12,6 +13,9 @@ export function StatusBadge({ type }) {
   } else if (isZone) {
     label = "Zone Violation";
     classes += "bg-warn-soft text-warn ring-1 ring-warn/25";
+  } else if (isAlarm) {
+    label = "Security Alarm";
+    classes += "bg-accent-soft text-accent ring-1 ring-accent/25";
   } else {
     classes += "bg-muted/10 text-muted ring-1 ring-muted/20";
   }
@@ -22,6 +26,8 @@ export function StatusBadge({ type }) {
         <ShieldIcon className="h-3.5 w-3.5" />
       ) : isZone ? (
         <MapPinIcon className="h-3.5 w-3.5" />
+      ) : isAlarm ? (
+        <ShieldIcon className="h-3.5 w-3.5" />
       ) : (
         <span className="h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true" />
       )}

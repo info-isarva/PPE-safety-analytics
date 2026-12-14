@@ -15,37 +15,35 @@ import { PpeDonutChart } from "../components/dashboard/PpeDonutChart";
 import { EventTypeBreakdown } from "../components/dashboard/EventTypeBreakdown";
 import { LoadingState } from "../components/common/LoadingState";
 import { ErrorState } from "../components/common/ErrorState";
+import { IconAlert, IconCheck, IconRefresh, IconUsers } from "../components/common/Icons";
 import { useLiveEventFeed } from "../hooks/useLiveEventFeed";
 import { normalizeJobsList } from "../components/dashboard/jobHistory";
 
 const REFRESH_MS = 30000;
 
-function AlertIcon({ className }) {
+function PpeClassIcon({ name }) {
+  const key = String(name || "").toLowerCase();
+  if (key.includes("mask")) {
+    return (
+      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M4 11c2-4 5-6 8-6s6 2 8 6" strokeLinecap="round" />
+        <path d="M4 11v2c0 3 3.5 5 8 5s8-2 8-5v-2" strokeLinejoin="round" />
+        <path d="M9 14h6" strokeLinecap="round" />
+      </svg>
+    );
+  }
+  if (key.includes("vest")) {
+    return (
+      <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+        <path d="M8 4h8l2 4v12H6V8l2-4Z" strokeLinejoin="round" />
+        <path d="M9 10h6M9 14h6" strokeLinecap="round" />
+      </svg>
+    );
+  }
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M12 3 2 20h20L12 3Z" strokeLinejoin="round" />
-      <path d="M12 9v5" strokeLinecap="round" />
-      <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-function WorkersIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
-      <circle cx="9" cy="8" r="3" />
-      <circle cx="17" cy="9" r="2.5" />
-      <path d="M2 19c0-3 3-5 7-5s7 2 7 5" strokeLinecap="round" />
-      <path d="M14.5 19c.4-1.8 1.8-3 4-3 2 0 3.5 1 4 3" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CheckIcon({ className }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="9" />
-      <path d="m8 12 2.5 2.5L16 9" strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M5 14h14v3a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-3Z" strokeLinejoin="round" />
+      <path d="M8 14V9a4 4 0 0 1 8 0v5" strokeLinecap="round" />
     </svg>
   );
 }
@@ -137,64 +135,48 @@ export default function Overview() {
   const distribution = stats?.ppe_distribution || {};
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="m-0 text-sm text-muted">
-          Live workplace safety overview
-        </p>
+    <div className="ui-page">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="m-0 text-xs text-muted">Live workplace safety overview</p>
         <button
           type="button"
           onClick={() => load(true)}
           disabled={refreshing}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-sm font-semibold text-ink shadow-sm transition-colors hover:bg-panel-hover disabled:cursor-wait disabled:opacity-70"
+          className="ui-btn-secondary"
         >
-          <svg
-            className={`h-4 w-4 ${refreshing ? "animate-spin text-accent" : ""}`}
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            aria-hidden="true"
-          >
-            <path d="M21 12a9 9 0 1 1-2.6-6.3" strokeLinecap="round" />
-            <path d="M21 3v6h-6" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+          <IconRefresh
+            className={`h-3.5 w-3.5 ${refreshing ? "animate-spin text-accent" : ""}`}
+          />
           Refresh
         </button>
       </div>
 
       {error ? (
-        <p className="m-0 rounded-xl bg-danger-soft px-3 py-2 text-sm text-danger">
+        <p className="m-0 rounded-lg bg-danger-soft px-2.5 py-1.5 text-xs text-danger">
           Last refresh failed: {error}
         </p>
       ) : null}
 
-      <section className="rounded-2xl border border-line bg-panel px-4 py-3 shadow-sm sm:px-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <p className="m-0 text-[0.7rem] font-semibold uppercase tracking-[0.08em] text-muted">
-              Active model
-            </p>
-            <p className="m-0 mt-1 text-base font-bold text-ink">
+      <section className="ui-card">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="min-w-0">
+            <p className="ui-label">Active model</p>
+            <p className="m-0 mt-1 text-sm font-bold text-ink">
               {activeModel?.name || "No active model"}
             </p>
-            <p className="m-0 mt-0.5 text-xs text-muted">
+            <p className="ui-section-sub">
               {activeModel
                 ? `Status: Active · ID ${activeModel.id}`
                 : "Activate the default model or a trained model on Models"}
             </p>
           </div>
-          <Link
-            to="/models"
-            className="inline-flex items-center rounded-xl border border-accent bg-accent-soft px-3 py-2 text-xs font-semibold text-accent hover:bg-accent hover:text-white"
-          >
+          <Link to="/models" className="ui-btn-soft">
             Manage models
           </Link>
         </div>
       </section>
 
-      {/* All fields from GET /stats/dashboard */}
-      <section className="stagger-children grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section className="stagger-children grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <SummaryMetricCard
           label="Compliance Rate"
           value={`${compliance.toFixed(2)}%`}
@@ -205,53 +187,52 @@ export default function Overview() {
           label="Compliant Workers"
           value={stats?.compliant_workers ?? "—"}
           tone="ok"
-          icon={<CheckIcon className="h-7 w-7" />}
+          icon={<IconCheck className="h-4 w-4" />}
         />
         <SummaryMetricCard
           label="Total Workers"
           value={stats?.total_workers ?? "—"}
           tone="info"
-          icon={<WorkersIcon className="h-7 w-7" />}
+          icon={<IconUsers className="h-4 w-4" />}
         />
         <SummaryMetricCard
           label="Total Violations"
           value={stats?.total_violations ?? "—"}
           tone="danger"
-          icon={<AlertIcon className="h-7 w-7" />}
+          icon={<IconAlert className="h-4 w-4" />}
         />
       </section>
 
       <TodayOpsCards events={events} jobs={jobs} jobsLoading={jobsLoading} />
 
-      {/* PPE class cards from ppe_distribution */}
-      <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <section className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
         {Object.entries(distribution).map(([name, value]) => (
-          <article
-            key={name}
-            className="rounded-2xl border border-line bg-panel px-4 py-3 shadow-sm"
-          >
-            <p className="m-0 text-xs font-semibold uppercase tracking-wide text-muted">
-              {name}
-            </p>
-            <p className="mt-1 m-0 text-2xl font-bold tabular-nums text-ink">
-              {Number(value).toFixed(2)}%
-            </p>
-            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-line">
-              <div
-                className="h-full rounded-full bg-accent transition-all duration-500"
-                style={{ width: `${Math.min(100, Number(value) || 0)}%` }}
-              />
+          <article key={name} className="ui-card flex items-center gap-2.5">
+            <span className="ui-icon-box bg-accent-soft text-accent">
+              <PpeClassIcon name={name} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="ui-label">{name}</p>
+              <p className="ui-metric-value text-ink">
+                {Number(value).toFixed(2)}%
+              </p>
+              <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-line">
+                <div
+                  className="h-full rounded-full bg-accent transition-all duration-500"
+                  style={{ width: `${Math.min(100, Number(value) || 0)}%` }}
+                />
+              </div>
             </div>
           </article>
         ))}
       </section>
 
-      <section className="grid grid-cols-1 items-start gap-4 xl:grid-cols-[1.7fr_1fr]">
+      <section className="grid grid-cols-1 items-start gap-2.5 xl:grid-cols-[1.7fr_1fr]">
         <LiveFeedCard />
         <RecentIncidentsList events={events} />
       </section>
 
-      <section className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <section className="grid grid-cols-1 gap-2.5 lg:grid-cols-3">
         <EventsTrendChart events={events} />
         <PpeDonutChart distribution={distribution} />
         <EventTypeBreakdown events={events} />

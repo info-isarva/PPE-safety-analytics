@@ -58,8 +58,8 @@ export function EventFilters({
   }
 
   return (
-    <div className="flex w-full min-w-0 flex-col gap-3 overflow-visible rounded-2xl border border-line bg-panel p-3 shadow-sm sm:p-4">
-      <div className="relative grid grid-cols-1 gap-2.5 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="flex w-full min-w-0 flex-col gap-2 overflow-visible ui-card">
+      <div className="relative grid grid-cols-1 gap-2 sm:grid-cols-2 xl:grid-cols-4">
         <FilterSelect
           label="Type"
           value={typeFilter}
@@ -129,16 +129,16 @@ export function EventFilters({
             placeholder="Search ID, person, violation…"
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="w-full rounded-xl border border-line bg-elevated px-3 py-2.5 text-sm outline-none placeholder:text-dim transition-shadow focus:border-accent focus:bg-panel focus:ring-2 focus:ring-accent/20"
+            className="ui-field w-full bg-elevated placeholder:text-dim focus:bg-panel focus:ring-2 focus:ring-accent/20"
             style={{ color: "var(--theme-ink)" }}
           />
         </label>
-        <div className="flex gap-2">
+        <div className="flex gap-1.5">
           {hasActiveFilters ? (
             <button
               type="button"
               onClick={onClear}
-              className="inline-flex flex-1 cursor-pointer items-center justify-center rounded-xl border border-line px-3 py-2.5 text-sm font-semibold text-muted transition-colors hover:border-line-strong hover:bg-elevated sm:flex-none"
+              className="ui-btn-secondary flex-1 sm:flex-none"
             >
               Clear
             </button>

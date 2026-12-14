@@ -123,7 +123,7 @@ function StatusPill({ status }) {
   );
 }
 
-function MetricCard({ label, value, tone = "default", hint }) {
+function MetricCard({ label, value, tone = "default", hint, icon }) {
   const valueClass =
     tone === "danger"
       ? "text-danger"
@@ -142,23 +142,32 @@ function MetricCard({ label, value, tone = "default", hint }) {
         : tone === "ok"
           ? "bg-ok-soft text-ok"
           : "bg-accent-soft text-accent";
+  const shown =
+    typeof value === "number" && Number.isFinite(value) ? value.toLocaleString() : value;
 
   return (
-    <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="m-0 text-sm font-medium text-muted">{label}</p>
-          <p className={`mt-1 m-0 text-3xl font-bold tracking-tight tabular-nums ${valueClass}`}>
-            {value}
-          </p>
-          {hint ? <p className="mt-1 m-0 text-xs text-dim">{hint}</p> : null}
-        </div>
-        <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${iconClass}`}>
-          <BellIcon />
-        </span>
+    <article className="ui-metric flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <p className="ui-metric-label">{label}</p>
+        <p className={`ui-metric-value ${valueClass}`}>{shown}</p>
+        {hint ? <p className="m-0 mt-0.5 text-[0.7rem] text-dim">{hint}</p> : null}
       </div>
+      <span className={`ui-icon-box ${iconClass}`}>{icon || <BellIcon />}</span>
     </article>
   );
+}
+
+function formatConditions(value) {
+  if (value == null || value === "") return "—";
+  if (Array.isArray(value)) {
+    return value.length ? value.map(prettyCondition).join(", ") : "—";
+  }
+  if (typeof value === "object") {
+    return Object.keys(value).length
+      ? Object.keys(value).map(prettyCondition).join(", ")
+      : "—";
+  }
+  return prettyCondition(value);
 }
 
 function readCssVar(name, fallback) {
@@ -205,47 +214,45 @@ export default function SecurityAlarms() {
     [startDate, endDate, cameraId, condition, status]
   );
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    const controller = new AbortController();
-    try {
-      const [overviewData, historyData, statsData, trendData] = await Promise.all([
-        getSecurityAlarmOverview(filters, { signal: controller.signal }),
-        getSecurityAlarms(
-          { ...filters, page, page_size: pageSize },
-          { signal: controller.signal }
-        ),
-        getSecurityAlarmStatsByCamera(filters, { signal: controller.signal }),
-        getSecurityAlarmTrends(
-          { ...filters, period: trendPeriod },
-          { signal: controller.signal }
-        ),
-      ]);
-      setOverview(overviewData || null);
-      setHistory({
-        items: Array.isArray(historyData?.items) ? historyData.items : [],
-        total: Number(historyData?.total) || 0,
-        pages: Number(historyData?.pages) || 1,
-        page: Number(historyData?.page) || page,
-        page_size: Number(historyData?.page_size) || pageSize,
-      });
-      setCameraStats(Array.isArray(statsData?.items) ? statsData.items : []);
-      setTrends(Array.isArray(trendData?.items) ? trendData.items : []);
-    } catch (err) {
-      if (err?.name === "AbortError") return;
-      setError(err.message || "Could not load security alarms");
-      setOverview(null);
-      setHistory({ items: [], total: 0, pages: 1 });
-      setCameraStats([]);
-      setTrends([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [filters, page, pageSize, trendPeriod]);
+  const load = useCallback(
+    async (signal) => {
+      setLoading(true);
+      setError(null);
+      try {
+        const [overviewData, historyData, statsData, trendData] = await Promise.all([
+          getSecurityAlarmOverview(filters, { signal }),
+          getSecurityAlarms({ ...filters, page, page_size: pageSize }, { signal }),
+          getSecurityAlarmStatsByCamera(filters, { signal }),
+          getSecurityAlarmTrends({ ...filters, period: trendPeriod }, { signal }),
+        ]);
+        setOverview(overviewData || null);
+        setHistory({
+          items: Array.isArray(historyData?.items) ? historyData.items : [],
+          total: Number(historyData?.total) || 0,
+          pages: Number(historyData?.pages) || 1,
+          page: Number(historyData?.page) || page,
+          page_size: Number(historyData?.page_size) || pageSize,
+        });
+        setCameraStats(Array.isArray(statsData?.items) ? statsData.items : []);
+        setTrends(Array.isArray(trendData?.items) ? trendData.items : []);
+      } catch (err) {
+        if (err?.name === "AbortError") return;
+        setError(err.message || "Could not load security alarms");
+        setOverview(null);
+        setHistory({ items: [], total: 0, pages: 1 });
+        setCameraStats([]);
+        setTrends([]);
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [filters, page, pageSize, trendPeriod]
+  );
 
   useEffect(() => {
-    load();
+    const controller = new AbortController();
+    load(controller.signal);
+    return () => controller.abort();
   }, [load]);
 
   function selectRange(next) {
@@ -310,49 +317,54 @@ export default function SecurityAlarms() {
   const accent = theme === "dark" ? "#38a8ff" : "#1677e8";
 
   return (
-    <div className="flex w-full flex-col gap-4">
-      <section className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-accent-soft text-accent">
-                <ShieldAlarmIcon />
-              </span>
-              <div>
-                <h2 className="m-0 text-lg font-bold text-ink">Security Alarms</h2>
-                <p className="m-0 mt-0.5 text-sm text-muted">
-                  Lifecycle overview, history, camera stats, and trends
-                </p>
-              </div>
-            </div>
+    <div className="ui-page">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span className="ui-icon-box bg-accent-soft text-accent">
+            <ShieldAlarmIcon />
+          </span>
+          <div className="min-w-0">
+            <h1 className="ui-page-title">Security Alarms</h1>
+            <p className="ui-section-sub">Overview · history · acknowledge · resolve</p>
           </div>
-          <button
-            type="button"
-            onClick={load}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-line bg-panel px-3 text-sm font-semibold text-ink hover:bg-elevated"
-          >
-            Refresh
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/settings" className="ui-btn-soft">
+            Notification settings
+          </Link>
+          <button type="button" onClick={() => load()} disabled={loading} className="ui-btn-primary">
+            {loading ? "Refreshing…" : "Refresh"}
           </button>
         </div>
+      </header>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {RANGE_OPTIONS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => selectRange(item.id)}
-              className={`inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold ${
-                range === item.id
-                  ? "bg-accent text-white"
-                  : "text-muted hover:bg-elevated hover:text-ink"
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
+      <section className="ui-card">
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="ui-section-title">Filters</h2>
+            <p className="ui-section-sub">
+              Applies to overview, history, and charts
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {RANGE_OPTIONS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => selectRange(item.id)}
+                className={`inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold ${
+                  range === item.id
+                    ? "bg-accent text-white"
+                    : "bg-elevated text-muted hover:text-ink"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
         </div>
 
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <DatePickerField label="From" value={draftStart} onChange={setDraftStart} maxDate={draftEnd} />
           <DatePickerField label="To" value={draftEnd} onChange={setDraftEnd} minDate={draftStart} />
           <label className="flex min-w-0 flex-col gap-1.5">
@@ -365,7 +377,7 @@ export default function SecurityAlarms() {
                 setCameraId(event.target.value);
                 setPage(1);
               }}
-              className="h-10 rounded-xl border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent"
+              className="ui-field"
             >
               <option value="">All cameras</option>
               {cameras.map((camera) => (
@@ -385,7 +397,7 @@ export default function SecurityAlarms() {
                 setCondition(event.target.value);
                 setPage(1);
               }}
-              className="h-10 rounded-xl border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent"
+              className="ui-field"
             >
               {CONDITION_OPTIONS.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -404,7 +416,7 @@ export default function SecurityAlarms() {
                 setStatus(event.target.value);
                 setPage(1);
               }}
-              className="h-10 rounded-xl border border-line bg-panel px-3 text-sm text-ink outline-none focus:border-accent"
+              className="ui-field"
             >
               {STATUS_OPTIONS.map((item) => (
                 <option key={item.id} value={item.id}>
@@ -414,18 +426,10 @@ export default function SecurityAlarms() {
             </select>
           </label>
           <div className="flex items-end gap-2">
-            <button
-              type="button"
-              onClick={applyFilters}
-              className="inline-flex h-10 flex-1 items-center justify-center rounded-xl bg-accent px-3 text-sm font-semibold text-white hover:bg-accent-hover"
-            >
+            <button type="button" onClick={applyFilters} className="ui-btn-primary flex-1">
               Apply
             </button>
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="inline-flex h-10 items-center justify-center rounded-xl border border-line px-3 text-sm font-semibold text-muted hover:bg-elevated hover:text-ink"
-            >
+            <button type="button" onClick={resetFilters} className="ui-btn-secondary">
               Reset
             </button>
           </div>
@@ -435,19 +439,50 @@ export default function SecurityAlarms() {
       {loading ? (
         <LoadingState label="Loading security alarms…" />
       ) : error ? (
-        <ErrorState title="Could not load security alarms" message={error} onRetry={load} />
+        <section className="ui-card border-danger/20">
+          <ErrorState
+            title="Could not load security alarms"
+            message={`${error}. Check that VITE_API_BASE_URL points to a live backend, then retry.`}
+            onRetry={() => load()}
+          />
+        </section>
       ) : (
         <>
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-            <MetricCard label="Total alarms" value={overview?.total ?? 0} tone="accent" />
-            <MetricCard label="Open" value={byStatus.open ?? 0} tone="danger" />
-            <MetricCard label="Acknowledged" value={byStatus.acknowledged ?? 0} tone="warn" />
-            <MetricCard label="Resolved" value={byStatus.resolved ?? 0} tone="ok" />
-            <MetricCard label="Legacy" value={byStatus.legacy ?? 0} hint="Older imported alarms" />
+            <MetricCard
+              label="Total alarms"
+              value={overview?.total ?? 0}
+              tone="accent"
+              icon={<ShieldAlarmIcon />}
+            />
+            <MetricCard
+              label="Open"
+              value={byStatus.open ?? 0}
+              tone="danger"
+              icon={<AlertTriangleIcon />}
+            />
+            <MetricCard
+              label="Acknowledged"
+              value={byStatus.acknowledged ?? 0}
+              tone="warn"
+              icon={<EyeIcon />}
+            />
+            <MetricCard
+              label="Resolved"
+              value={byStatus.resolved ?? 0}
+              tone="ok"
+              icon={<CheckIcon />}
+            />
+            <MetricCard
+              label="Legacy"
+              value={byStatus.legacy ?? 0}
+              hint="Older imported alarms"
+              icon={<ArchiveIcon />}
+            />
           </section>
 
-          <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-            <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+          <section className="grid grid-cols-1 gap-3 xl:grid-cols-2">
+            <article className="ui-card">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <h3 className="m-0 text-sm font-semibold text-ink">Alarm trend</h3>
@@ -472,7 +507,7 @@ export default function SecurityAlarms() {
                   ))}
                 </div>
               </div>
-              <div className="h-56">
+              <div className="h-36">
                 {trendRows.length === 0 ? (
                   <p className="m-0 pt-16 text-center text-sm text-muted">No trend points for these filters.</p>
                 ) : (
@@ -496,10 +531,10 @@ export default function SecurityAlarms() {
               </div>
             </article>
 
-            <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+            <article className="ui-card">
               <h3 className="m-0 text-sm font-semibold text-ink">By camera</h3>
               <p className="m-0 mt-0.5 mb-3 text-xs text-muted">Top cameras by alarm volume</p>
-              <div className="h-56">
+              <div className="h-36">
                 {cameraChartRows.length === 0 ? (
                   <p className="m-0 pt-16 text-center text-sm text-muted">No camera statistics for these filters.</p>
                 ) : (
@@ -533,8 +568,8 @@ export default function SecurityAlarms() {
             </article>
           </section>
 
-          <section className="grid grid-cols-1 gap-4 xl:grid-cols-[280px_minmax(0,1fr)]">
-            <article className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+          <section className="grid grid-cols-1 gap-3 xl:grid-cols-[260px_minmax(0,1fr)]">
+            <article className="ui-card">
               <h3 className="m-0 text-sm font-semibold text-ink">By condition</h3>
               <p className="m-0 mt-0.5 mb-3 text-xs text-muted">Condition-wise alarm counts</p>
               {conditionRows.length === 0 ? (
@@ -562,16 +597,16 @@ export default function SecurityAlarms() {
               )}
             </article>
 
-            <article className="overflow-hidden rounded-2xl border border-line bg-panel shadow-sm">
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-3">
+            <article className="overflow-hidden ui-card-flush">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-3 py-2">
                 <div>
                   <h3 className="m-0 text-sm font-semibold text-ink">Alarm history</h3>
                   <p className="m-0 mt-0.5 text-xs text-muted">
-                    Paginated records from GET /security-alarms
+                    Open a row for screenshot, acknowledge, and resolve
                   </p>
                 </div>
                 <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
-                  {history.total} total
+                  {(history.total || 0).toLocaleString()} total
                 </span>
               </div>
 
@@ -581,39 +616,48 @@ export default function SecurityAlarms() {
                 </div>
               ) : (
                 <div className="overflow-x-auto">
-                  <table className="w-full min-w-[780px] border-collapse text-sm">
+                  <table className="w-full min-w-[860px] border-collapse text-sm">
                     <thead>
                       <tr className="bg-[#0f2a4a] text-left text-[0.68rem] font-semibold tracking-wide text-white uppercase">
-                        <th className="px-4 py-3">ID</th>
-                        <th className="px-4 py-3">Violation</th>
-                        <th className="px-4 py-3">Camera</th>
-                        <th className="px-4 py-3">Status</th>
-                        <th className="px-4 py-3">Timestamp</th>
-                        <th className="px-4 py-3">Action</th>
+                        <th className="px-3 py-2">ID</th>
+                        <th className="px-3 py-2">Violation</th>
+                        <th className="px-3 py-2">Conditions</th>
+                        <th className="px-3 py-2">Camera</th>
+                        <th className="px-3 py-2">Status</th>
+                        <th className="px-3 py-2">Timestamp</th>
+                        <th className="px-3 py-2">Action</th>
                       </tr>
                     </thead>
                     <tbody>
                       {history.items.map((item) => (
                         <tr key={item.id} className="hover:bg-elevated/60">
-                          <td className="border-b border-line px-4 py-3 font-mono text-xs text-muted">
+                          <td className="border-b border-line px-3 py-2 font-mono text-xs text-muted">
                             #{item.id}
                           </td>
-                          <td className="border-b border-line px-4 py-3 font-semibold text-ink">
+                          <td className="border-b border-line px-3 py-2 font-semibold text-ink">
                             {item.violation || "—"}
                           </td>
-                          <td className="border-b border-line px-4 py-3 text-ink">
-                            {cameraLabel(item.camera_id, cameras)}
+                          <td className="border-b border-line px-3 py-2 text-muted">
+                            {formatConditions(item.alarm_conditions)}
                           </td>
-                          <td className="border-b border-line px-4 py-3">
+                          <td className="border-b border-line px-3 py-2 text-ink">
+                            <div className="font-medium">{cameraLabel(item.camera_id, cameras)}</div>
+                            {item.camera_id ? (
+                              <div className="mt-0.5 font-mono text-[0.68rem] text-dim">
+                                {item.camera_id}
+                              </div>
+                            ) : null}
+                          </td>
+                          <td className="border-b border-line px-3 py-2">
                             <StatusPill status={item.status} />
                           </td>
-                          <td className="border-b border-line px-4 py-3 text-muted">
+                          <td className="border-b border-line px-3 py-2 text-muted">
                             {formatTimestamp(item.timestamp)}
                           </td>
-                          <td className="border-b border-line px-4 py-3">
+                          <td className="border-b border-line px-3 py-2">
                             <Link
                               to={`/alarms/${item.id}`}
-                              className="inline-flex h-8 items-center rounded-lg border border-accent bg-accent-soft px-2.5 text-xs font-semibold text-accent hover:bg-accent hover:text-white"
+                              className="inline-flex h-8 items-center rounded-lg bg-accent px-2.5 text-xs font-semibold text-white hover:bg-accent-hover"
                             >
                               Open
                             </Link>
@@ -625,7 +669,7 @@ export default function SecurityAlarms() {
                 </div>
               )}
 
-              <div className="border-t border-line px-4 py-3">
+              <div className="border-t border-line px-3 py-2">
                 <Pagination
                   page={page}
                   pageSize={pageSize}
@@ -640,8 +684,8 @@ export default function SecurityAlarms() {
             </article>
           </section>
 
-          <section className="overflow-hidden rounded-2xl border border-line bg-panel shadow-sm">
-            <div className="border-b border-line px-4 py-3">
+          <section className="overflow-hidden ui-card-flush">
+            <div className="border-b border-line px-3 py-2">
               <h3 className="m-0 text-sm font-semibold text-ink">Camera status breakdown</h3>
               <p className="m-0 mt-0.5 text-xs text-muted">
                 Open, acknowledged, resolved, and legacy counts per camera
@@ -656,36 +700,36 @@ export default function SecurityAlarms() {
                 <table className="w-full min-w-[720px] border-collapse text-sm">
                   <thead>
                     <tr className="bg-[#0f2a4a] text-left text-[0.68rem] font-semibold tracking-wide text-white uppercase">
-                      <th className="px-4 py-3">Camera</th>
-                      <th className="px-4 py-3">Total</th>
-                      <th className="px-4 py-3">Open</th>
-                      <th className="px-4 py-3">Acknowledged</th>
-                      <th className="px-4 py-3">Resolved</th>
-                      <th className="px-4 py-3">Legacy</th>
+                      <th className="px-3 py-2">Camera</th>
+                      <th className="px-3 py-2">Total</th>
+                      <th className="px-3 py-2">Open</th>
+                      <th className="px-3 py-2">Acknowledged</th>
+                      <th className="px-3 py-2">Resolved</th>
+                      <th className="px-3 py-2">Legacy</th>
                     </tr>
                   </thead>
                   <tbody>
                     {cameraStats.map((item) => (
                       <tr key={item.camera_id || "unassigned"} className="hover:bg-elevated/60">
-                        <td className="border-b border-line px-4 py-3 font-semibold text-ink">
+                        <td className="border-b border-line px-3 py-2 font-semibold text-ink">
                           {cameraLabel(item.camera_id, cameras)}
                           <div className="mt-0.5 font-mono text-[0.7rem] font-normal text-dim">
                             {item.camera_id || "Unassigned"}
                           </div>
                         </td>
-                        <td className="border-b border-line px-4 py-3 tabular-nums font-semibold text-ink">
+                        <td className="border-b border-line px-3 py-2 tabular-nums font-semibold text-ink">
                           {item.total ?? 0}
                         </td>
-                        <td className="border-b border-line px-4 py-3 tabular-nums text-danger">
+                        <td className="border-b border-line px-3 py-2 tabular-nums text-danger">
                           {item.open ?? 0}
                         </td>
-                        <td className="border-b border-line px-4 py-3 tabular-nums text-warn">
+                        <td className="border-b border-line px-3 py-2 tabular-nums text-warn">
                           {item.acknowledged ?? 0}
                         </td>
-                        <td className="border-b border-line px-4 py-3 tabular-nums text-ok">
+                        <td className="border-b border-line px-3 py-2 tabular-nums text-ok">
                           {item.resolved ?? 0}
                         </td>
-                        <td className="border-b border-line px-4 py-3 tabular-nums text-muted">
+                        <td className="border-b border-line px-3 py-2 tabular-nums text-muted">
                           {item.legacy ?? 0}
                         </td>
                       </tr>
@@ -716,6 +760,43 @@ function ShieldAlarmIcon() {
       <path d="M12 3 5 6v5c0 4.5 2.8 7.4 7 9 4.2-1.6 7-4.5 7-9V6l-7-3Z" strokeLinejoin="round" />
       <path d="M12 8v4" strokeLinecap="round" />
       <circle cx="12" cy="15" r="0.9" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function AlertTriangleIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M12 3 2 20h20L12 3Z" strokeLinejoin="round" />
+      <path d="M12 9v5" strokeLinecap="round" />
+      <circle cx="12" cy="16.5" r="0.8" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function EyeIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" strokeLinejoin="round" />
+      <circle cx="12" cy="12" r="2.5" />
+    </svg>
+  );
+}
+
+function CheckIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" />
+      <path d="m8 12 2.5 2.5L16 9" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
+function ArchiveIcon() {
+  return (
+    <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+      <rect x="3" y="4" width="18" height="4" rx="1" />
+      <path d="M5 8v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8M10 12h4" strokeLinecap="round" />
     </svg>
   );
 }

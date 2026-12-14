@@ -257,7 +257,7 @@ export function ReportExportButtons({ busy, disabled, onExport, compact = false 
                 setOpen(false);
                 onExport(option.id);
               }}
-              className="flex h-9 w-full items-center px-3 text-left text-sm font-semibold text-ink hover:bg-accent-soft hover:text-accent"
+              className="flex h-8 w-full items-center px-2.5 text-left text-xs font-semibold text-ink hover:bg-accent-soft hover:text-accent"
             >
               {option.label}
             </button>
@@ -270,35 +270,35 @@ export function ReportExportButtons({ busy, disabled, onExport, compact = false 
 
 export function ReportPageHeader({ report, favorited, onFavorite, onExport, exporting, exportDisabled }) {
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex min-w-0 items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-accent-soft text-accent">
+    <header className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <span className="ui-icon-box bg-accent-soft text-accent">
           <ChartIcon />
         </span>
         <div className="min-w-0">
-          <h1 className="m-0 text-xl font-bold text-ink">Reports</h1>
-          <p className="m-0 mt-0.5 truncate text-sm text-muted">
+          <h1 className="ui-page-title">Reports</h1>
+          <p className="m-0 mt-0.5 truncate text-[0.7rem] text-muted">
             Overview
-            <span className="px-1.5 text-dim">›</span>
+            <span className="px-1 text-dim">›</span>
             Reports
             {report ? (
               <>
-                <span className="px-1.5 text-dim">›</span>
+                <span className="px-1 text-dim">›</span>
                 <span className="text-ink">{report.name}</span>
               </>
             ) : null}
           </p>
         </div>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5">
         <button
           type="button"
           disabled={!report}
           onClick={() => report && onFavorite(report.id)}
-          className="inline-flex h-9 items-center gap-2 rounded-lg border border-accent bg-panel px-3 text-sm font-semibold text-accent disabled:cursor-not-allowed disabled:opacity-50"
+          className="ui-btn-soft disabled:cursor-not-allowed disabled:opacity-50"
         >
           <StarIcon filled={favorited} className="text-accent" />
-          Add to Favorites
+          Favorites
         </button>
         <ReportExportButtons
           busy={exporting}
@@ -326,13 +326,13 @@ export function ReportSidebar({
   const favoritesActive = view === "favorites" && !openId;
   return (
     <aside className="border-b border-line bg-panel lg:border-r lg:border-b-0">
-      <p className="m-0 px-4 pt-4 pb-2 text-[0.65rem] font-bold tracking-[0.14em] text-dim uppercase">
+      <p className="m-0 px-3 pt-3 pb-1.5 text-[0.62rem] font-bold tracking-[0.14em] text-dim uppercase">
         General
       </p>
       <button
         type="button"
         onClick={onAll}
-        className={`mx-3 flex h-10 w-[calc(100%-1.5rem)] items-center justify-between rounded-lg px-3 text-left text-sm font-semibold ${
+        className={`mx-2 flex h-8 w-[calc(100%-1rem)] items-center justify-between rounded-md px-2.5 text-left text-xs font-semibold ${
           allActive ? "bg-accent-soft text-accent" : "text-ink hover:bg-elevated"
         }`}
       >
@@ -342,7 +342,7 @@ export function ReportSidebar({
       <button
         type="button"
         onClick={onFavorites}
-        className={`mx-3 mt-1 mb-3 flex h-10 w-[calc(100%-1.5rem)] items-center justify-between rounded-lg px-3 text-left text-sm font-semibold ${
+        className={`mx-2 mt-0.5 mb-2 flex h-8 w-[calc(100%-1rem)] items-center justify-between rounded-md px-2.5 text-left text-xs font-semibold ${
           favoritesActive ? "bg-accent-soft text-accent" : "text-ink hover:bg-elevated"
         }`}
       >
@@ -398,7 +398,7 @@ export function ReportCatalog({
 }) {
   return (
     <div className="flex min-h-0 flex-col">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-3 py-2.5">
         <div>
           <h2 className="m-0 text-lg font-bold text-ink">{heading}</h2>
           <p className="m-0 mt-1 text-sm text-muted">
@@ -466,7 +466,7 @@ export function ReportCatalog({
           </tbody>
         </table>
         {!reports.length ? (
-          <p className="m-0 px-6 py-12 text-center text-sm text-muted">No reports in this view.</p>
+          <p className="m-0 px-4 py-8 text-center text-xs text-muted">No reports in this view.</p>
         ) : null}
       </div>
     </div>
@@ -559,7 +559,7 @@ export function ReportDetail({
   }
 
   return (
-    <div className="flex flex-col gap-4 px-4 py-4 sm:px-5">
+    <div className="flex flex-col gap-3 px-3 py-3 sm:px-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
@@ -603,14 +603,14 @@ export function ReportDetail({
           {report.filters?.includes("start_date") ? (
             <label className="w-full max-w-[22rem] text-xs font-semibold text-muted">
               Date range
-              <span className="mt-1 flex h-10 items-center gap-2 rounded-lg border border-line bg-panel px-2.5">
+              <span className="mt-1 flex h-8 items-center gap-2 rounded-lg border border-line bg-panel px-2.5">
                 <CalendarIcon />
                 <input
                   type="date"
                   aria-label="From"
                   value={draftStart}
                   onChange={(event) => onDraftStart(event.target.value)}
-                  className="h-full w-[9.2rem] border-0 bg-transparent text-sm font-medium text-ink outline-none"
+                  className="h-full w-[9.2rem] border-0 bg-transparent text-xs font-medium text-ink outline-none"
                 />
                 <span className="text-dim">–</span>
                 <input
@@ -618,7 +618,7 @@ export function ReportDetail({
                   aria-label="To"
                   value={draftEnd}
                   onChange={(event) => onDraftEnd(event.target.value)}
-                  className="h-full w-[9.2rem] border-0 bg-transparent text-sm font-medium text-ink outline-none"
+                  className="h-full w-[9.2rem] border-0 bg-transparent text-xs font-medium text-ink outline-none"
                 />
               </span>
             </label>
@@ -626,13 +626,13 @@ export function ReportDetail({
           {report.filters?.includes("camera_id") ? (
             <label className="min-w-[12rem] text-xs font-semibold text-muted">
               Camera
-              <span className="mt-1 flex h-10 items-center gap-2 rounded-lg border border-line px-2">
+              <span className="mt-1 flex h-8 items-center gap-2 rounded-lg border border-line px-2">
                 <CameraIcon />
                 <select
                   aria-label="Camera"
                   value={draftCamera}
                   onChange={(event) => onDraftCamera(event.target.value)}
-                  className="h-full min-w-0 flex-1 border-0 bg-transparent text-sm font-medium text-ink outline-none"
+                  className="h-full min-w-0 flex-1 border-0 bg-transparent text-xs font-medium text-ink outline-none"
                 >
                   <option value="">All cameras</option>
                   {cameras.map((camera) => (
@@ -652,7 +652,7 @@ export function ReportDetail({
                   value={draftEventType}
                   onChange={(event) => onDraftEventType(event.target.value)}
                   placeholder="PPE_VIOLATION"
-                  className="mt-1 h-10 w-40 rounded-lg border border-line px-2 text-sm font-medium text-ink outline-none"
+                  className="mt-1 h-8 w-36 rounded-lg border border-line px-2 text-xs font-medium text-ink outline-none"
                 />
               </label>
               <label className="text-xs font-semibold text-muted">
@@ -661,7 +661,7 @@ export function ReportDetail({
                   value={draftViolation}
                   onChange={(event) => onDraftViolation(event.target.value)}
                   placeholder="NO-Hardhat"
-                  className="mt-1 h-10 w-40 rounded-lg border border-line px-2 text-sm font-medium text-ink outline-none"
+                  className="mt-1 h-8 w-36 rounded-lg border border-line px-2 text-xs font-medium text-ink outline-none"
                 />
               </label>
             </>
@@ -670,7 +670,7 @@ export function ReportDetail({
             <button
               type="button"
               onClick={onApply}
-              className="inline-flex h-10 items-center gap-2 rounded-lg bg-accent px-3 text-sm font-semibold text-white"
+              className="ui-btn-primary"
             >
               <SearchGlyph />
               Apply filters
@@ -678,7 +678,7 @@ export function ReportDetail({
             <button
               type="button"
               onClick={onReset}
-              className="inline-flex h-10 items-center gap-1.5 px-2 text-sm font-semibold text-muted hover:text-ink"
+              className="ui-btn text-muted hover:text-ink"
             >
               <ResetIcon />
               Reset
@@ -928,7 +928,7 @@ function ReportTable({
                   </td>
                 ))}
                 {summary && showChange ? (
-                  <td className={`border-b border-line px-4 py-3 text-sm font-semibold ${changeClass(row.metric, change?.direction || 0)}`}>
+                  <td className={`border-b border-line px-3 py-2 text-xs font-semibold ${changeClass(row.metric, change?.direction || 0)}`}>
                     {change ? (
                       <span className="inline-flex items-center gap-1">
                         <ChangeArrow direction={change.direction} />
@@ -1005,7 +1005,7 @@ function MetricCard({ label, value }) {
   return (
     <div className="flex min-w-0 items-center gap-3 rounded-xl border border-line bg-panel px-3 py-3">
       <span
-        className="grid h-10 w-10 shrink-0 place-items-center rounded-full"
+        className="grid h-8 w-8 shrink-0 place-items-center rounded-full"
         style={{ background: tone.bg, color: tone.fg }}
       >
         <MetricIcon name={tone.icon} />

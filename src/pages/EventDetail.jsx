@@ -117,7 +117,7 @@ export default function EventDetail() {
   ];
 
   return (
-    <div className="flex w-full flex-col gap-4 animate-fade-in">
+    <div className="ui-page animate-fade-in">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <BackLink />
         <div className="flex items-center gap-2">
@@ -132,7 +132,7 @@ export default function EventDetail() {
       </div>
 
       <section
-        className={`relative overflow-hidden rounded-2xl border bg-panel p-4 shadow-sm sm:p-5 ${
+        className={`relative overflow-hidden ui-card ${
           tone === "danger"
             ? "border-danger/25"
             : tone === "warn"
@@ -156,7 +156,7 @@ export default function EventDetail() {
               Incident summary
             </p>
             <h2
-              className="m-0 mt-1 truncate text-xl font-bold tracking-tight sm:text-2xl"
+              className="m-0 mt-1 truncate text-base font-bold tracking-tight sm:text-lg"
               style={{ color: "var(--theme-ink)" }}
             >
               {event.violation || "Safety incident"}
@@ -171,7 +171,7 @@ export default function EventDetail() {
             </p>
           </div>
           <div
-            className={`inline-flex items-center gap-2 self-start rounded-xl px-3 py-2 text-sm font-semibold sm:self-center ${
+            className={`inline-flex items-center gap-1.5 self-start rounded-lg px-2.5 py-1.5 text-xs font-semibold sm:self-center ${
               tone === "danger"
                 ? "bg-danger-soft text-danger"
                 : tone === "warn"
@@ -185,8 +185,8 @@ export default function EventDetail() {
         </div>
       </section>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[320px_1fr] xl:grid-cols-[360px_1fr]">
-        <section className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-[300px_1fr] xl:grid-cols-[320px_1fr]">
+        <section className="ui-card">
           <div className="mb-4 flex items-center gap-2">
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-elevated text-accent">
               <InfoIcon className="h-4 w-4" />
@@ -203,10 +203,10 @@ export default function EventDetail() {
             {details.map((item) => (
               <div
                 key={item.label}
-                className="flex gap-3 rounded-xl border border-line bg-elevated/70 px-3 py-3"
+                className="flex gap-2.5 rounded-lg border border-line bg-elevated/70 px-2.5 py-2"
               >
                 <span
-                  className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-lg ${
+                  className={`mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-md ${
                     item.tone === "danger"
                       ? "bg-danger-soft text-danger"
                       : item.tone === "warn"
@@ -242,7 +242,7 @@ export default function EventDetail() {
           </dl>
         </section>
 
-        <section className="rounded-2xl border border-line bg-panel p-4 shadow-sm sm:p-5">
+        <section className="ui-card">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <span className="grid h-8 w-8 place-items-center rounded-lg bg-elevated text-accent">
@@ -287,7 +287,7 @@ function BackLink() {
   return (
     <Link
       to="/incidents"
-      className="inline-flex items-center gap-2 rounded-xl border border-line bg-panel px-3 py-2 text-sm font-semibold transition-colors hover:border-accent/40 hover:bg-accent-soft"
+      className="ui-btn-secondary"
       style={{ color: "var(--theme-ink)" }}
     >
       <ArrowLeftIcon className="h-4 w-4 text-accent" />

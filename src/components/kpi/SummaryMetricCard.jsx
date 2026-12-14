@@ -1,4 +1,4 @@
-export function CircularProgress({ value, size = 64, stroke = 6 }) {
+export function CircularProgress({ value, size = 36, stroke = 4 }) {
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const clamped = Math.max(0, Math.min(100, Number(value) || 0));
@@ -50,18 +50,20 @@ export function SummaryMetricCard({ label, value, tone = "default", icon, progre
           : "text-ink";
 
   return (
-    <article className="flex items-center gap-4 rounded-2xl border border-line bg-panel p-4 shadow-sm transition-shadow duration-200 hover:shadow-md sm:p-5">
+    <article className="ui-metric flex items-center gap-3">
       <div className="shrink-0">
         {typeof progress === "number" ? (
           <CircularProgress value={progress} />
         ) : (
           <div
-            className={`grid h-14 w-14 place-items-center rounded-2xl ${
+            className={`ui-icon-box ${
               tone === "danger"
                 ? "bg-danger-soft text-danger"
                 : tone === "info"
                   ? "bg-sky-100 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400"
-                  : "bg-accent-soft text-accent"
+                  : tone === "ok"
+                    ? "bg-ok-soft text-ok"
+                    : "bg-accent-soft text-accent"
             }`}
           >
             {icon}
@@ -69,10 +71,8 @@ export function SummaryMetricCard({ label, value, tone = "default", icon, progre
         )}
       </div>
       <div className="min-w-0">
-        <p className="m-0 text-sm font-medium text-muted">{label}</p>
-        <p className={`mt-1 m-0 text-3xl font-bold tracking-tight tabular-nums ${valueClass}`}>
-          {value}
-        </p>
+        <p className="ui-metric-label">{label}</p>
+        <p className={`ui-metric-value ${valueClass}`}>{value}</p>
       </div>
     </article>
   );
